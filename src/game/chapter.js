@@ -1,3 +1,5 @@
+import * as T from 'three'
+
 const cluePoint={deck:1,x:-53.36,z:36.52,radius:2.8}
 const archivePoint={deck:2,x:-58.2,z:42.52,radius:2.8}
 
@@ -21,7 +23,7 @@ export function reduceChapter(state,action){
  return state
 }
 
-export function createChapter(){
+export function createChapter(scene){
  const root=document.createElement('div')
  root.className='escape-root'
  root.innerHTML=`
@@ -44,6 +46,24 @@ export function createChapter(){
   <div class="escape-prompt"><button class="escape-action" type="button">調查（E）</button></div>`
  document.body.append(root)
  const launch=root.querySelector('.escape-launch'),card=root.querySelector('.escape-card'),copy=root.querySelector('.escape-copy'),prompt=root.querySelector('.escape-prompt'),action=root.querySelector('.escape-action')
+ function makeMarker(point,title){
+  const group=new T.Group(),gold=new T.MeshBasicMaterial({color:0xf2d780}),glow=new T.MeshBasicMaterial({color:0xffe8a4})
+  const floor=point.deck*3.7
+  const base=new T.Mesh(new T.CylinderGeometry(.42,.42,.045,28),gold)
+  base.position.y=floor+.045
+  const beacon=new T.Mesh(new T.SphereGeometry(.11,12,8),glow)
+  beacon.position.y=floor+.42
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=96
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#183c38';ctx.strokeStyle='#f2d780';ctx.lineWidth=6
+  ctx.beginPath();ctx.roundRect(5,5,246,86,18);ctx.fill();ctx.stroke()
+  ctx.fillStyle='#fff6d5';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,128,48)
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace
+  const label=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}))
+  label.position.y=floor+1.12;label.scale.set(1.42,.53,1)
+  group.position.set(point.x,0,point.z);group.add(base,beacon,label);group.visible=false;scene.add(group)
+  return group
+ }
+ const clueMarker=makeMarker(cluePoint,'調查線索'),archiveMarker=makeMarker(archivePoint,'檔案櫃')
  let state=initialChapterState(),location=null
  try{const saved=JSON.parse(localStorage.getItem('ccsh-escape-chapter-1'));if(saved&&typeof saved==='object')state={...state,...saved,hints:saved.hints||0}}catch{}
  function persist(){try{localStorage.setItem('ccsh-escape-chapter-1',JSON.stringify(state))}catch{}}
@@ -80,6 +100,8 @@ export function createChapter(){
  addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&location){e.preventDefault();interact()}})
  function update(deck,x,z){
   location=state.started?chapterLocation(deck,x,z):null
+  clueMarker.visible=state.started&&!state.hasClue&&!state.finished
+  archiveMarker.visible=state.started&&state.hasClue&&!state.finished
   prompt.classList.toggle('show',!!location&&!state.finished)
   action.textContent=location==='clue'?(state.hasClue?'查看線索（E）':'取得線索（E）'):location==='archive'?'查看檔案櫃（E）':'調查（E）'
   launch.hidden=!!location
