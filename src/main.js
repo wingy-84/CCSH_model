@@ -73,7 +73,7 @@ picker.onchange=()=>{
 buildFinalize({crown,apronBeds,batches,finish,walls})
 const shutter=bikeShutter(scene)
 applyWestGrade(batches,scene)
-const chapter=createChapter(scene)
+const chapter=createChapter(scene,westShift)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
 const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')

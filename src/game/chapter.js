@@ -1,12 +1,16 @@
 import * as T from 'three'
 
-const cluePoint={deck:1,x:-53.36,z:36.52,radius:2.8}
-const archivePoint={deck:2,x:-58.2,z:42.52,radius:2.8}
+const referenceWestShift=4.727384615384615
+export const chapterPoints=(westShift=referenceWestShift)=>({
+ clue:{deck:1,x:westShift-58.087384615384615,z:36.52,radius:2.8},
+ archive:{deck:2,x:westShift-58.2,z:42.52,radius:2.8}
+})
 
 export const initialChapterState=()=>({started:false,hasClue:false,finished:false,attempts:0,hints:0})
 
-export function chapterLocation(deck,x,z){
- for(const [name,p] of [['clue',cluePoint],['archive',archivePoint]])
+export function chapterLocation(deck,x,z,westShift=referenceWestShift){
+ const points=chapterPoints(westShift)
+ for(const [name,p] of Object.entries(points))
   if(deck===p.deck&&Math.hypot(x-p.x,z-p.z)<=p.radius)return name
  return null
 }
@@ -23,7 +27,8 @@ export function reduceChapter(state,action){
  return state
 }
 
-export function createChapter(scene){
+export function createChapter(scene,westShift=referenceWestShift){
+ const {clue:cluePoint,archive:archivePoint}=chapterPoints(westShift)
  const root=document.createElement('div')
  root.className='escape-root'
  root.innerHTML=`
@@ -89,7 +94,7 @@ export function createChapter(scene){
   launch.textContent=state.finished?'重看章節結尾':state.started?'調查紀錄':'開始調查'
   launch.hidden=!!location
   if(state.finished)show('<p>你找到的夾頁不是失蹤者名單，而是一封被校史展覽漏收的求助信。夜航社曾留下多次需要協助的紀錄，終於有人把它們重新讀完。</p><p class="muted">第一章完成。進度已保存在這台裝置。</p>')
-  else if(location==='clue'&&state.hasClue)show('<p class="escape-progress">線索 1 / 1　·　下一步：前往三樓方格牆梯附近</p><p>你已抄下二樓公告上的日期。帶著線索前往三樓，查看靠近方格牆梯的檔案櫃。</p>')
+  else if(location==='clue'&&state.hasClue)show('<p class="escape-progress">線索 1 / 1　·　下一步：前往三樓方格牆梯附近</p><p>公告殘頁記著夜航社第一張器材借用單：10 月 4 日。</p><p>帶著線索前往三樓，查看靠近方格牆梯的檔案櫃。</p>')
   else if(location==='archive'&&state.hasClue)show(`<p class="escape-progress">線索 1 / 1　·　目標：核對檔案櫃日期</p><p>櫃門要求輸入「月月日日」。線索記著夜航社第一張借用單的日期。</p><form class="escape-form"><label>四位數日期 <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="輸入四位數日期"></label> <button class="escape-action" type="submit">核對</button></form><p class="muted">${state.attempts?`目前嘗試 ${state.attempts} 次。`:''}可回二樓重新查看線索。</p>${state.hints?`<p class="escape-progress">提示 ${state.hints}：${state.hints===1?'格式是月月日日，月份與日期各補成兩位數。':'線索中的日期是十月四日，月份和日期各補成兩位數。'}</p>`:''}${state.hints<2?'<button type="button" class="escape-hint">顯示提示</button>':''}`)
   else if(state.started)show(`<p class="escape-progress">線索 ${state.hasClue?'1':'0'} / 1</p><p>${state.hasClue?'目標：前往三樓檔案櫃，將日期換成四位數。':'目標：前往忠孝樓西棟二樓平台取得公告線索。'}</p><p class="muted">${state.hasClue?'在二樓附近按 E 可重看線索。':'選擇視角「西棟方格牆梯 · 一樓起步」，沿樓梯上到二樓。'}</p>`)
   else show('<p>校史展覽少了第七頁。匿名委託附上一張樓梯照片，請你找出被漏收的社團紀錄。</p><p class="muted">選擇視角「西棟方格牆梯 · 一樓起步」，走到二樓平台開始調查。</p><button class="escape-action escape-begin" type="button">接受委託</button>')
@@ -116,7 +121,7 @@ export function createChapter(scene){
  root.addEventListener('keydown',e=>{if(e.code==='Escape')card.classList.remove('open')})
  addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&location){e.preventDefault();interact()}})
  function update(deck,x,z){
-  location=state.started?chapterLocation(deck,x,z):null
+  location=state.started?chapterLocation(deck,x,z,westShift):null
   clueMarker.visible=state.started&&!state.hasClue&&!state.finished
   archiveMarker.visible=state.started&&state.hasClue&&!state.finished
   cabinet.group.visible=state.started&&state.hasClue

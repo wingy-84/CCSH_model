@@ -3,12 +3,21 @@ const esbuild=require('esbuild')
 const source=esbuild.buildSync({entryPoints:['src/game/chapter.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const loaded={exports:{}}
 new Function('module','exports',source)(loaded,loaded.exports)
-const {chapterLocation,initialChapterState,reduceChapter}=loaded.exports
+const {chapterLocation,chapterPoints,initialChapterState,reduceChapter}=loaded.exports
+const layoutSource=esbuild.buildSync({entryPoints:['src/core/layout.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
+const layout={exports:{}}
+new Function('module','exports',layoutSource)(layout,layout.exports)
+const westShift=layout.exports.buildLayout().westShift
+const points=chapterPoints(westShift)
 
-assert.equal(chapterLocation(1,-53.36,36.52),'clue','二樓平台應可取得線索')
-assert.equal(chapterLocation(0,-53.36,36.52),null,'同一平面座標的錯誤樓層不可觸發')
-assert.equal(chapterLocation(2,-58.2,42.52),'archive','三樓檔案櫃位置應可互動')
-assert.equal(chapterLocation(2,-53.36,36.52),null,'離開互動範圍不可觸發')
+assert.ok(Math.abs(points.clue.x+53.36)<1e-9,'二樓線索點應對齊既有平台視角')
+assert.ok(Math.abs(points.archive.x-(westShift-58.2))<1e-9,'三樓檔案櫃點應套用校舍 westShift')
+assert.equal(chapterLocation(1,points.clue.x,points.clue.z,westShift),'clue','二樓平台應可取得線索')
+assert.equal(chapterLocation(0,points.clue.x,points.clue.z,westShift),null,'同一平面座標的錯誤樓層不可觸發')
+assert.equal(chapterLocation(2,points.archive.x,points.archive.z,westShift),'archive','三樓檔案櫃位置應可互動')
+assert.equal(chapterLocation(2,points.clue.x,points.clue.z,westShift),null,'離開互動範圍不可觸發')
+const shifted=chapterPoints(10)
+assert.equal(chapterLocation(2,shifted.archive.x,shifted.archive.z,10),'archive','樓層錨點應跟隨可變 westShift')
 
 let state=initialChapterState()
 state=reduceChapter(state,{type:'clue',location:'clue'})
