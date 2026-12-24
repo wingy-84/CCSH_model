@@ -73,6 +73,7 @@ picker.onchange=()=>{
 buildFinalize({crown,apronBeds,batches,finish,walls})
 const shutter=bikeShutter(scene)
 applyWestGrade(batches,scene)
+const chapter=createChapter(scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
 const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
@@ -108,7 +109,6 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
-const chapter=createChapter(scene)
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)

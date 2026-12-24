@@ -64,6 +64,23 @@ export function createChapter(scene){
   return group
  }
  const clueMarker=makeMarker(cluePoint,'調查線索'),archiveMarker=makeMarker(archivePoint,'檔案櫃')
+ function makeCabinet(point){
+  const group=new T.Group(),wood=new T.MeshStandardMaterial({color:0x76523b,roughness:.72}),inner=new T.MeshStandardMaterial({color:0x282522,roughness:.85}),brass=new T.MeshStandardMaterial({color:0xd6b65f,metalness:.62,roughness:.32})
+  const floor=point.deck*3.7
+  group.position.set(point.x+.95,0,point.z+.16)
+  const carcass=new T.Mesh(new T.BoxGeometry(.84,1.18,.40),wood);carcass.position.y=floor+.59;group.add(carcass)
+  const recess=new T.Mesh(new T.BoxGeometry(.70,1.02,.025),inner);recess.position.set(0,floor+.60,.214);group.add(recess)
+  const door=new T.Group();door.position.set(-.38,floor+.08,.235)
+  const leaf=new T.Mesh(new T.BoxGeometry(.72,1.08,.055),wood);leaf.position.set(.36,.54,0);door.add(leaf)
+  for(const y of [.12,.94]){const hinge=new T.Mesh(new T.BoxGeometry(.06,.11,.07),brass);hinge.position.set(.03,y,.04);door.add(hinge)}
+  const knob=new T.Mesh(new T.SphereGeometry(.045,10,8),brass);knob.position.set(.64,.54,.07);door.add(knob)
+  group.add(door)
+  const plaque=new T.Mesh(new T.BoxGeometry(.38,.16,.025),brass);plaque.position.set(0,floor+1.12,.225);group.add(plaque)
+  group.visible=false
+  scene.add(group)
+  return {group,door}
+ }
+ const cabinet=makeCabinet(archivePoint)
  let state=initialChapterState(),location=null
  try{const saved=JSON.parse(localStorage.getItem('ccsh-escape-chapter-1'));if(saved&&typeof saved==='object')state={...state,...saved,hints:saved.hints||0}}catch{}
  function persist(){try{localStorage.setItem('ccsh-escape-chapter-1',JSON.stringify(state))}catch{}}
@@ -102,6 +119,9 @@ export function createChapter(scene){
   location=state.started?chapterLocation(deck,x,z):null
   clueMarker.visible=state.started&&!state.hasClue&&!state.finished
   archiveMarker.visible=state.started&&state.hasClue&&!state.finished
+  cabinet.group.visible=state.started&&state.hasClue
+  const doorAngle=state.finished?-1.08:0
+  if(cabinet.door.rotation.y!==doorAngle){cabinet.door.rotation.y=doorAngle;cabinet.door.updateMatrix();cabinet.door.updateMatrixWorld(true)}
   prompt.classList.toggle('show',!!location&&!state.finished)
   action.textContent=location==='clue'?(state.hasClue?'查看線索（E）':'取得線索（E）'):location==='archive'?'查看檔案櫃（E）':'調查（E）'
   launch.hidden=!!location
