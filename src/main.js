@@ -36,6 +36,7 @@ import {buildViews} from './controls/viewpoints.js'
 import {buildPassages} from './routes/passages.js'
 import {buildViewList} from './controls/tour-views.js'
 import {buildFinalize} from './core/finalize.js'
+import {createChapter} from './game/chapter.js'
 
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
@@ -107,6 +108,7 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
+const chapter=createChapter()
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)
@@ -123,6 +125,7 @@ function frame(now){
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
  shutter.update(deck,x,z,topView||lookout)
+ chapter.update(deck,x,z)
  const state=[shutter.closed,deck,active,x,z,yaw,pitch,lookout,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state

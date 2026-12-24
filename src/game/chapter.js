@@ -1,0 +1,79 @@
+const cluePoint={deck:1,x:-53.36,z:36.52,radius:2.8}
+const archivePoint={deck:2,x:-58.2,z:42.52,radius:2.8}
+
+export const initialChapterState=()=>({started:false,hasClue:false,finished:false,attempts:0})
+
+export function chapterLocation(deck,x,z){
+ for(const [name,p] of [['clue',cluePoint],['archive',archivePoint]])
+  if(deck===p.deck&&Math.hypot(x-p.x,z-p.z)<=p.radius)return name
+ return null
+}
+
+export function reduceChapter(state,action){
+ if(action.type==='start')return {...state,started:true}
+ if(action.type==='clue'&&state.started&&!state.hasClue&&action.location==='clue')return {...state,hasClue:true}
+ if(action.type==='answer'&&state.started&&state.hasClue&&!state.finished&&action.location==='archive'){
+  if(String(action.value).trim()==='1004')return {...state,finished:true}
+  return {...state,attempts:state.attempts+1}
+ }
+ return state
+}
+
+export function createChapter(){
+ const root=document.createElement('div')
+ root.className='escape-root'
+ root.innerHTML=`
+  <style>
+   .escape-root{position:fixed;z-index:12;top:62px;right:14px;color:#f7f4e8;font:14px/1.5 system-ui,sans-serif;user-select:text}
+   .escape-root button,.escape-root input{font:inherit}
+   .escape-launch,.escape-action,.escape-close{border:0;border-radius:10px;padding:10px 14px;color:#fff;background:#173b38ed;box-shadow:0 4px 18px #081b1a55;cursor:pointer}
+   .escape-launch{border:1px solid #d5c58a}
+   .escape-action{background:#f1d983;color:#243631;font-weight:700}
+   .escape-card{display:none;width:min(330px,calc(100vw - 32px));margin-top:8px;padding:16px;background:#153532f5;border:1px solid #d5c58a;border-radius:14px;box-shadow:0 8px 28px #081b1a66}
+   .escape-card.open{display:block}.escape-card h2{font-size:18px;margin:0 0 8px}.escape-card p{margin:8px 0}.escape-card .muted{color:#c3d7c8;font-size:12px}.escape-card input{width:8em;padding:8px;border-radius:7px;border:1px solid #d5c58a;background:#fff;color:#142b28}
+   .escape-prompt{display:none;margin-top:8px}.escape-prompt.show{display:block}.escape-close{float:right;border:0;border-radius:8px;margin-left:6px;background:#ffffff20;color:white;padding:5px 9px;cursor:pointer}
+   @media(pointer:coarse),(max-width:650px){.escape-root{top:56px;right:10px}.escape-launch{padding:8px 11px}.escape-card{max-height:55vh;overflow:auto}}
+  </style>
+  <button class="escape-launch" type="button">開始調查</button>
+  <section class="escape-card" role="dialog" aria-live="polite" aria-label="校史調查">
+   <button class="escape-dismiss escape-close" type="button" aria-label="關閉調查紀錄">收起</button><h2>留白的第七頁</h2><div class="escape-copy"></div>
+  </section>
+  <div class="escape-prompt"><button class="escape-action" type="button">調查（E）</button></div>`
+ document.body.append(root)
+ const launch=root.querySelector('.escape-launch'),card=root.querySelector('.escape-card'),copy=root.querySelector('.escape-copy'),prompt=root.querySelector('.escape-prompt'),action=root.querySelector('.escape-action')
+ let state=initialChapterState(),location=null
+ try{const saved=JSON.parse(localStorage.getItem('ccsh-escape-chapter-1'));if(saved&&typeof saved==='object')state={...state,...saved}}catch{}
+ function persist(){try{localStorage.setItem('ccsh-escape-chapter-1',JSON.stringify(state))}catch{}}
+ function show(html){copy.innerHTML=html;card.classList.add('open')}
+ function render(){
+  launch.textContent=state.finished?'重看章節結尾':state.started?'調查紀錄':'開始調查'
+  launch.hidden=!!location
+  if(state.finished)show('<p>你找到的夾頁不是失蹤者名單，而是一封被校史展覽漏收的求助信。夜航社曾留下多次需要協助的紀錄，終於有人把它們重新讀完。</p><p class="muted">第一章完成。進度已保存在這台裝置。</p>')
+  else if(location==='clue'&&state.hasClue)show('<p>你已抄下二樓公告上的日期。帶著線索前往三樓，查看靠近方格牆梯的檔案櫃。</p>')
+  else if(location==='archive'&&state.hasClue)show(`<p>櫃門要求輸入「月月日日」。線索記著夜航社第一張借用單的日期。</p><form class="escape-form"><label>四位數日期 <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="輸入四位數日期"></label> <button class="escape-action" type="submit">核對</button></form><p class="muted">${state.attempts?`目前嘗試 ${state.attempts} 次。`:''}可回二樓重新查看線索。</p>`)
+  else if(state.started)show('<p>調查從忠孝樓西棟開始。選擇視角「西棟方格牆梯 · 一樓起步」，沿樓梯上到二樓平台，在平台附近按 E 或點「調查」。</p><p class="muted">這是一段虛構校史支線，樓層與通行以模型呈現。</p>')
+  else show('<p>校史展覽少了第七頁。匿名委託附上一張樓梯照片，請你找出被漏收的社團紀錄。</p><p class="muted">選擇視角「西棟方格牆梯 · 一樓起步」，走到二樓平台開始調查。</p><button class="escape-action escape-begin" type="button">接受委託</button>')
+  const begin=root.querySelector('.escape-begin')
+  if(begin)begin.onclick=()=>{state=reduceChapter(state,{type:'start'});persist();render()}
+  const form=root.querySelector('.escape-form')
+  if(form)form.onsubmit=e=>{e.preventDefault();state=reduceChapter(state,{type:'answer',value:new FormData(form).get('code'),location});persist();render()}
+ }
+ function interact(){
+  if(!state.started){render();card.classList.add('open');return}
+  if(location==='clue'&&!state.hasClue){state=reduceChapter(state,{type:'clue',location});persist();show('<p>公告殘頁寫著：<strong>夜航社第一張器材借用單：10 月 4 日。</strong></p><p>帶著日期前往三樓，查看靠近方格牆梯的檔案櫃。</p>');render();return}
+  if(location==='archive'&&state.hasClue){render();card.classList.add('open')}
+ }
+ launch.onclick=()=>{card.classList.toggle('open');render();card.classList.add('open')}
+ root.querySelector('.escape-dismiss').onclick=()=>card.classList.remove('open')
+ action.onclick=interact
+ root.addEventListener('keydown',e=>{if(e.code==='Escape')card.classList.remove('open')})
+ addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&location){e.preventDefault();interact()}})
+ function update(deck,x,z){
+  location=state.started?chapterLocation(deck,x,z):null
+  prompt.classList.toggle('show',!!location&&!state.finished)
+  action.textContent=location==='clue'?(state.hasClue?'查看線索（E）':'取得線索（E）'):location==='archive'?'查看檔案櫃（E）':'調查（E）'
+  launch.hidden=!!location
+ }
+ render()
+ return {update}
+}
