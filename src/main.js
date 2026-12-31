@@ -108,7 +108,7 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
  return cam.zoom
 })
 const nav=input.view
-const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
+const walker=navigation({shutter,chapter,westShift,hitsHall,wings,lowGallery,walls,elevation})
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)

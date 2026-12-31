@@ -13,6 +13,10 @@ export function chapterObstacle(deck,x,z,westShift=referenceWestShift,clearance=
  return deck===point.deck&&dx*dx+dz*dz<clearance*clearance
 }
 
+export function chapterBlocks(state,deck,x,z,westShift=referenceWestShift){
+ return state.started&&state.hasClue&&!state.finished&&chapterObstacle(deck,x,z,westShift)
+}
+
 export const initialChapterState=()=>({started:false,hasPhoto:false,hasClue:false,finished:false,attempts:0,hints:0})
 
 export function chapterLocation(deck,x,z,westShift=referenceWestShift){
@@ -140,5 +144,5 @@ export function createChapter(scene,westShift=referenceWestShift){
  }
  render()
  card.classList.remove('open')
- return {update,blocks:(deck,x,z)=>chapterObstacle(deck,x,z,westShift)}
+ return {update,blocks:(deck,x,z)=>chapterBlocks(state,deck,x,z,westShift)}
 }

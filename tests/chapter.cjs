@@ -3,7 +3,7 @@ const esbuild=require('esbuild')
 const source=esbuild.buildSync({entryPoints:['src/game/chapter.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const loaded={exports:{}}
 new Function('module','exports',source)(loaded,loaded.exports)
-const {chapterLocation,chapterObstacle,chapterPoints,initialChapterState,reduceChapter}=loaded.exports
+const {chapterBlocks,chapterLocation,chapterObstacle,chapterPoints,initialChapterState,reduceChapter}=loaded.exports
 const layoutSource=esbuild.buildSync({entryPoints:['src/core/layout.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const layout={exports:{}}
 new Function('module','exports',layoutSource)(layout,layout.exports)
@@ -35,6 +35,13 @@ state=reduceChapter(state,{type:'answer',value:'1004',location:'archive'})
 assert.equal(state.finished,false,'未取得線索不可直接完成')
 state=reduceChapter(state,{type:'clue',location:'clue'})
 assert.equal(state.hasClue,true,'二樓公告應取得第二項線索')
+const cabinetCenter={x:points.archive.x+.95,z:points.archive.z+.16}
+assert.equal(chapterObstacle(2,cabinetCenter.x,cabinetCenter.z,westShift),true,'檔案櫃實體應阻擋玩家穿越')
+assert.equal(chapterObstacle(2,points.archive.x,points.archive.z,westShift),false,'櫃前互動站位應保持可達')
+assert.equal(chapterObstacle(1,cabinetCenter.x,cabinetCenter.z,westShift),false,'檔案櫃碰撞不可跨樓層生效')
+assert.equal(chapterBlocks(state,2,cabinetCenter.x,cabinetCenter.z,westShift),true,'已顯示的上鎖檔案櫃應阻擋玩家穿越櫃體')
+assert.equal(chapterBlocks(state,2,points.archive.x,points.archive.z,westShift),false,'櫃前互動站位應保持可達')
+assert.equal(chapterBlocks(state,1,cabinetCenter.x,cabinetCenter.z,westShift),false,'檔案櫃碰撞不可跨樓層生效')
 state=reduceChapter(state,{type:'answer',value:'1004',location:'clue'})
 assert.equal(state.finished,false,'必須在三樓檔案櫃輸入')
 state=reduceChapter(state,{type:'answer',value:'0410',location:'archive'})
@@ -46,6 +53,7 @@ state=reduceChapter(state,{type:'hint'})
 assert.equal(state.hints,2,'提示等級最多兩級')
 state=reduceChapter(state,{type:'answer',value:'1004',location:'archive'})
 assert.equal(state.finished,true,'正確日期應完成章節')
+assert.equal(chapterBlocks(state,2,cabinetCenter.x,cabinetCenter.z,westShift),false,'完成解謎後打開櫃門並解除碰撞')
 state=reduceChapter(state,{type:'reset'})
 assert.deepEqual(state,initialChapterState(),'重設應清除線索、答案嘗試及提示')
 console.log('Escape chapter locations and progression OK')
