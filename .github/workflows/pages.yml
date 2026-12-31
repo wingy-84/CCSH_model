@@ -26,7 +26,42 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:pages
-      - run: npm test
+      - name: Test geometry audit
+        run: node tests/geometry-audit.mjs
+      - name: Test campus regions
+        run: node tests/regions.mjs
+      - name: Test surfaces
+        run: node tests/surfaces.mjs
+      - name: Test film structure
+        run: node tests/film-structure.cjs
+      - name: Test north apron
+        run: node tests/north-apron.cjs
+      - name: Test escape chapter state
+        run: node tests/chapter.cjs
+      - name: Test escape chapter UI
+        run: node tests/chapter-ui.cjs
+      - name: Test west stair
+        run: node tests/west-stair.cjs
+      - name: Test tour routes
+        run: node tests/tour.cjs
+      - name: Test shared stairs
+        run: node tests/shared.cjs
+      - name: Test basement flight
+        run: node tests/basement-flight.cjs
+      - name: Test garage end
+        run: node tests/garage-end.cjs
+      - name: Test west grade
+        run: node tests/west-grade.cjs
+      - name: Test route verification
+        run: node tests/verify.cjs
+      - name: Test plaza
+        run: node tests/plaza-test.cjs
+      - name: Test track
+        run: node tests/track-test.cjs
+      - name: Test route transitions
+        run: node tests/route-test.cjs
+      - name: Test mobile controls
+        run: node tests/mobile.cjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

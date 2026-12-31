@@ -54,7 +54,7 @@
 - 第一章採用忠孝樓西棟一至三樓作為最小可玩範圍，故事和線索均為虛構；細部互動位置仍須按模型可達範圍落點。
 - 已有第一章可玩原型：委託附圖與二樓日期兩項線索、三樓四位數檔案櫃及章節結尾；調查紀錄、逐步提示和重設進度都已加入。檔案櫃外形現已納入行走碰撞，前方互動點保持可達。
 - 專案已設定 GitHub Actions：推送 `main` 或手動執行時，使用 Node.js 24 建置 Pages 發布內容、執行測試並部署 `dist`。
-- Pages workflow 已存在於 `.github/workflows/pages.yml`，但 fork 的 workflow 頁面目前沒有執行紀錄，fork Pages 網址回傳 404。Pages 設定需由 repo owner 在 GitHub 上確認，已記入 `knowledge/decision.md`。
+- Pages workflow 已啟動；最新 run 的 Pages 打包成功，但合併的 `npm test` 步驟失敗，部署因此跳過，fork 網址仍回傳 404。Actions 已改為逐項列出測試步驟以定位雲端差異；詳細狀態記在 `knowledge/decision.md`。
 
 ### 已完成
 
