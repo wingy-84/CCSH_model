@@ -61,7 +61,7 @@
 - 第一章採用忠孝樓西棟一至三樓作為最小可玩範圍，故事和線索均為虛構；細部互動位置仍須按模型可達範圍落點。
 - 已有第一章可玩原型：委託附圖與二樓日期兩項線索、三樓四位數檔案櫃及章節結尾；調查紀錄、逐步提示和重設進度都已加入。取得二樓線索後，檔案櫃才會阻擋玩家穿越；答對後開門並顯示校史夾頁，結尾說明被延後處理的求助紀錄。
 - 專案已設定 GitHub Actions：推送 `main` 或手動執行時，使用 Node.js 24 建置 Pages 發布內容、執行測試並部署 `dist`。
-- Pages workflow 的打包成功；Linux Chrome 曾在桌機 UI 測試的頁面 reload 等待逾時，修正後 run `52881267718` 正在執行，尚未部署，fork 網址目前仍回傳 404。桌機與手機 UI 已拆成獨立 Actions 步驟；詳情記在 `knowledge/decision.md`。
+- Pages workflow 的 build、19 項測試與 deploy 均成功（run `52881267718`）；正式網站 [wingy-84.github.io/CCSH_model](https://wingy-84.github.io/CCSH_model/) 回傳 HTTP 200。桌機與手機 UI 已拆成獨立 Actions 步驟。
 
 ### 已完成
 
@@ -98,7 +98,7 @@
 - [x] 擴充第一章的回訪說明、線索進度、提示和進度重設方式。
 - [x] 確認桌面與手機的核心章節操作、卡片尺寸和收起方式。
 - [x] 驗證手機展開樓層選單、選擇二／三樓視角、取得日期線索及輸入答案；確認選單和輸入框完整留在窄螢幕內。
-- [ ] 驗證 GitHub Pages 倉庫設定與 Actions 部署結果，確認正式網址可正常載入遊戲。
+- [x] 驗證 GitHub Pages Actions 部署及正式網址可正常載入遊戲。
 
 ## 建議製作順序
 
@@ -106,8 +106,8 @@
 2. [完成原型] 在現有可走樓梯路線上加入遊戲章節入口、線索蒐集、日期謎題和跨樓層進度。
 3. [完成可視回饋] 加入調查紀錄、提示、重設、場景標記與解謎後開櫃回饋。
 4. [完成] 以桌面和手機檢查章節流程、樓層選單、線索互動和三樓日期輸入；櫃體碰撞不阻礙方格牆梯。
-5. [下一步] 評估是否擴展到其他樓棟或接續下一章；GitHub Pages 倉庫設定仍待 owner 確認。
+5. [下一步] 評估是否擴展到其他樓棟或接續下一章；現有 fork 網站已可發布。
 
 ## 發布方式
 
-以 GitHub Actions 建置並發布 GitHub Pages。現有 workflow 在推送到 `main` 時自動執行，也可從 Actions 手動啟動；建置和測試成功後，將 `dist` 上傳並部署到 Pages。發布前需確認 GitHub repository 的 Pages source 使用 GitHub Actions，並在部署成功後記錄實際網站網址。
+以 GitHub Actions 建置並發布 GitHub Pages。推送到 `main` 時會自動建置、測試並部署 `dist`，也可從 Actions 手動啟動。正式網址為 [https://wingy-84.github.io/CCSH_model/](https://wingy-84.github.io/CCSH_model/)；若後續 deploy job 失敗，再檢查 repo 的 Pages source 設定。
