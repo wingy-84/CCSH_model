@@ -68,7 +68,7 @@ for(const [m] of sidewalk){
  }
 }
 const eye=walker.height(-1,null,-46.5,47.8)+1.65
-const sight=eye+(-streetDrop+3.04-eye)*(55.05-46.5)/(69.30-46.5)
+const sight=eye+(-streetDrop+3.04-eye)*(-ramps[0].end-46.5)/(-api.exports.westBay.portal-46.5)
 assert.ok(sight< -3.10+2.66)
 console.log('West ramp samples',samples,'max error (mm)',maxError*1000,'lintel margin (m)',-3.1+2.66-sight)
 
@@ -80,7 +80,7 @@ streetBay((x,y,z,w,h,d,c)=>{
  const item=[new Matrix4().makeScale(w,h,d).setPosition(x,y,z),c]
  bed.push(item)
  return item
-},()=>{})
+},()=>{},4.727-55.8,1.12)
 applyWestGrade(new Map([[null,bed]]),new Scene())
 const {edge,planterEnd,wall,drain}=westBay
 const face=bed.map(([m])=>m.elements).filter(e=>Math.abs(e[14]-edge+.1)<.001&&e[0]>3&&e[5]>.5)
@@ -100,7 +100,7 @@ for(const [m] of panels){
 }
 const at=x=>walker.height(0,null,x,52.44)
 assert.ok(at(planterEnd)<at(drain)&&at(drain)<at(wall))
-assert.ok(Math.abs(at(wall)+.384)<.002)
+assert.ok(Math.abs(at(wall)-(.07-streetDrop*(-49-wall)/(-49-westBay.walkStart)))<.002)
 assert.ok(Math.abs(at(-49)-.07)<1e-6)
 const terrace=navigation({westShift:0,elevation:()=>.416})
 for(let i=0;i<100;i++){

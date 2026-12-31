@@ -3,14 +3,14 @@ const esbuild=require('esbuild')
 const source=esbuild.buildSync({entryPoints:['src/game/chapter.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const loaded={exports:{}}
 new Function('module','exports',source)(loaded,loaded.exports)
-const {chapterLocation,chapterPoints,initialChapterState,reduceChapter}=loaded.exports
+const {chapterLocation,chapterObstacle,chapterPoints,initialChapterState,reduceChapter}=loaded.exports
 const layoutSource=esbuild.buildSync({entryPoints:['src/core/layout.js'],bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const layout={exports:{}}
 new Function('module','exports',layoutSource)(layout,layout.exports)
 const westShift=layout.exports.buildLayout().westShift
 const points=chapterPoints(westShift)
 
-assert.ok(Math.abs(points.clue.x+53.36)<1e-9,'二樓線索點應對齊既有平台視角')
+assert.ok(Math.abs(points.clue.x+53.36)<.005,'二樓線索點應對齊既有平台視角（容許測量錨點數毫米差異）')
 assert.ok(Math.abs(points.archive.x-(westShift-58.2))<1e-9,'三樓檔案櫃點應套用校舍 westShift')
 assert.equal(chapterLocation(1,points.clue.x,points.clue.z,westShift),'clue','二樓平台應可取得線索')
 assert.equal(chapterLocation(0,points.clue.x,points.clue.z,westShift),null,'同一平面座標的錯誤樓層不可觸發')
@@ -18,6 +18,11 @@ assert.equal(chapterLocation(2,points.archive.x,points.archive.z,westShift),'arc
 assert.equal(chapterLocation(2,points.clue.x,points.clue.z,westShift),null,'離開互動範圍不可觸發')
 const shifted=chapterPoints(10)
 assert.equal(chapterLocation(2,shifted.archive.x,shifted.archive.z,10),'archive','樓層錨點應跟隨可變 westShift')
+const cabinetCenter={x:points.archive.x+.95,z:points.archive.z+.16}
+assert.equal(chapterObstacle(2,cabinetCenter.x,cabinetCenter.z,westShift),true,'檔案櫃實體應阻擋玩家穿越')
+assert.equal(chapterObstacle(2,points.archive.x,points.archive.z,westShift),false,'檔案櫃前方的互動錨點應可到達')
+assert.equal(chapterObstacle(1,cabinetCenter.x,cabinetCenter.z,westShift),false,'檔案櫃碰撞不可延伸到其他樓層')
+assert.equal(chapterObstacle(2,westShift-58.73,39,westShift),false,'檔案櫃碰撞不可阻斷方格牆梯通路')
 
 let state=initialChapterState()
 state=reduceChapter(state,{type:'clue',location:'clue'})

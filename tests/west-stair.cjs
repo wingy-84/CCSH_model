@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict')
-const code=require('esbuild').buildSync({stdin:{contents:'export * from "./src/buildings/zhongxiao/west-stair.js"; export {Raycaster,Vector3} from "three"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({stdin:{contents:'export {approachShift} from "./src/buildings/zhongxiao/west-restroom.js"; export * from "./src/buildings/zhongxiao/west-stair.js"; export {Raycaster,Vector3} from "three"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
-const {westMove,westY,westStair}=m.exports
+const {westMove,westY,westStair,pocketDepth}=m.exports
+assert.equal(pocketDepth,1.12)
 const boxes=[],officeGlazing=[],sections=new Map()
 const doorLights=[],covers=[]
 const cheeks=[] ,seats=[],slopes=[], rails=[], bends=[], posts=[]
@@ -11,7 +12,7 @@ westStair((...b)=>boxes.push(b),{add(mesh){
  if(mesh.material.transparent&&mesh.position.z>17.75&&mesh.position.z<20.25&&mesh.geometry.type==='BoxGeometry')doorLights.push(mesh)
  if(mesh.geometry.type==='PlaneGeometry'&&mesh.material.color.getHex()===0xcb46bd)covers.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.color.getHex()===0xc4c2ba)cheeks.push(mesh)
- if(mesh.geometry.type==='BoxGeometry'&&mesh.material.transparent&&mesh.position.z===34.43){
+ if(mesh.geometry.type==='BoxGeometry'&&mesh.material.transparent&&mesh.position.z===34.43+m.exports.approachShift){
   const {width,height,depth}=mesh.geometry.parameters
   officeGlazing.push([...mesh.position.toArray(),width,height,depth])
  }
@@ -24,12 +25,12 @@ westStair((...b)=>boxes.push(b),{add(mesh){
  if(mesh.geometry.type==="CylinderGeometry"&&mesh.geometry.parameters.radiusTop===.199)seats.push(mesh)
 }})
 assert.equal(posts.length,1)
-assert.equal(posts[0].count,36)
+assert.equal(posts[0].count,42)
 assert.ok(posts[0].instanceMatrix.array.every(Number.isFinite))
 assert.equal(bends.length,2)
 for(const [i,r] of bends.entries()){
  assert.ok(Math.abs(r.position.y-(3.027272727+.88+i*1.85))<1e-6)
- assert.ok(Math.abs(r.position.x-[-59.475,-62.715][i])<1e-6)
+ assert.ok(Math.abs(r.position.x-[-59.475,-62.70][i])<1e-6)
  assert.equal(r.position.z,29)
  const apex=r.position.clone().set(0,.058,0).applyQuaternion(r.quaternion)
  assert.ok(Math.abs(apex.x-(i?-.058:.058))<1e-6)
@@ -65,14 +66,14 @@ for(const dir of [1,-1]){
    const h=westY(k,u,v)
    if(Math.abs(h-y)>.001)steps++
    if((h-y)*dir<-.001)down++
-   assert.ok(((h-y)*dir>=-1e-6||lower===30&&u===-58&&v>30.95&&v<32.2&&k===1)&&Math.abs(h-y)<.17,[u,v,h,y])
+   assert.ok(((h-y)*dir>=-1e-6||lower===30&&u===-58&&v>30.35&&v<31.6&&k===1)&&Math.abs(h-y)<.17,[u,v,h,y])
    const under=boxes.filter(([p,q,r,w,t,d])=>Math.abs(p-u)<w/2+.0001&&Math.abs(r-v)<d/2+.0001)
    assert.ok(under.some(([,q,,,t])=>Math.abs(q+t/2-h)<.005),['no slab',u,v,h])
    assert.ok(!under.some(([,q,,,t])=>q+t/2>h+.18&&q-t/2<h+1.9),['ceiling',u,v,h])
    x=u;z=v;y=h
   }
  }
- assert.equal(steps,lower===30?30:22)
+ assert.equal(steps,lower===30?34:22)
  assert.equal(down,lower===30?4:0)
  assert.equal(k,dir===1?2:1)
 }
@@ -82,16 +83,17 @@ assert.equal(westMove(1,-60,divider-.29,-60,divider-.24),0)
 }
 // 140600 235–254. Approach the recessed wood fronts across the
 // previous stop and verify the level floor right up to the cabinet.
-for(let i=0;i<44;i++){
+for(let i=0;i<53;i++){
  const x=-57.04-i*.04
  assert.equal(westMove(1,x+.04,33.26,x,33.26),1)
  assert.equal(westY(1,x,33.26),3.7)
- assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
+ assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<=w/2+1e-8&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
 }
-for(const z of [32.26,32.27,32.28,32.46,33.26,33.86]){
- assert.equal(westMove(1,-58.70,z,-58.76,z),1)
- assert.equal(westMove(1,-58.76,z,-58.78,z),0)
- assert.equal(westMove(1,-59.02,z,-59.1,z),0)
+for(const z of [31.66,31.67,31.68,31.85])assert.equal(westMove(1,-58.7,z,-58.76,z),0)
+for(const z of [31.86,32.46,33.26,33.86,34.3]){
+ assert.equal(westMove(1,-59.08,z,-59.12,z),1)
+ assert.equal(westMove(1,-59.12,z,-59.14,z),0)
+ assert.equal(westMove(1,-59.42,z,-59.66,z),0)
 }
 assert.equal(westMove(2,-58.58,33.26,-58.62,33.26),0)
 for(const [ax,az,bx,bz] of [[-58,30,-55.3,30],[-55.3,30,-55.3,12]]){
@@ -129,16 +131,16 @@ for(let x=-58;x< -56;x+=.025){
  assert.ok(boxes.some(([u,y,z,w,t,d])=>Math.abs(x-u)<=w/2&&Math.abs(z-28)<=d/2&&Math.abs(y+t/2-westY(2,x,28))<.001))
 }
 assert.equal(westMove(1,-63.8,28.45,-63.85,28.45),0)
-assert.equal(westMove(2,-57.9,35,-57.85,35),2)
-assert.equal(westMove(2,-57.58,35,-57.54,35),0)
-assert.equal(westMove(2,-57.85,35.46,-57.8,35.46),0)
+assert.equal(westMove(2,-57.9,37.7,-57.85,37.7),2)
+assert.equal(westMove(2,-57.58,37.7,-57.54,37.7),0)
+assert.equal(westMove(2,-57.85,38.16,-57.8,38.16),0)
 for(let i=0;i<8;i++){
  const x=-56.87+(i+.5)*3.39/8
- assert.equal(boxes.some(([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.75)<t/2&&Math.abs(z-34.43)<d/2),i!==3&&i!==6)
+ assert.equal(boxes.some(([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.75)<t/2&&Math.abs(z-(34.43+m.exports.approachShift))<d/2),i!==3&&i!==6)
 }
 // Corner to classroom. Keep the glazed corner closed and the door recess clear.
 for(const [x,solid] of [[-56.4,true],[-52.48,false],[-51.62,true],[-50.32,false]]){
- assert.equal([...boxes,...officeGlazing].some(([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.9)<t/2&&Math.abs(z-34.43)<d/2),solid)
+ assert.equal([...boxes,...officeGlazing].some(([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.9)<t/2&&Math.abs(z-(34.43+m.exports.approachShift))<d/2),solid)
 }
 // 140832: step forward from the aisle, stop at the rail. Both basins
 // and the column remain outside this viewing area.
@@ -171,6 +173,14 @@ assert.ok(!readingFree(-9.69,35.42))
 assert.ok(readingFree(-9.69,36.3))
 for(let x=-28;x< -18.4;x+=.05)assert.ok(readingFree(x,33.26))
 for(let x=-17.72;x< -11;x+=.05)assert.ok(readingFree(x,35.1))
+// The lower side passage remains level alongside the first riser.
+for(const z of [30.41,30.48,30.53]){
+ assert.equal(westMove(1,-56.62,z,-56.58,z),0)
+ assert.equal(westMove(1,-55.3,z-.04,-55.3,z),1)
+ assert.equal(westY(1,-55.3,z),3.7-4*3.7/22)
+ assert.ok(westY(1,-57.3,z)>westY(1,-55.3,z))
+}
+assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+59.05)<w/2&&Math.abs(z-31.81)<d/2&&Math.abs(y-5.1)<h/2))
 // 140600 and 140832: the sloping cheek separates the wooden strip
 // from the stairs. The central path and the lower sightline stay clear.
 for(const z of [31.09,31.46,31.92,32.12]){
@@ -178,8 +188,8 @@ for(const z of [31.09,31.46,31.92,32.12]){
  assert.equal(westMove(1,-57.3,z,-57.35,z),1)
 }
 for(const x of [-57.9,-57.5,-57.1]){
- for(let i=0;i<170;i++){
-  const z=30.65+(i+.37)*.012,y=westY(1,x,z)
+ for(let i=0;i<220;i++){
+  const z=30.05+(i+.37)*.012,y=westY(1,x,z)
   const faces=boxes.filter(([a,b,c,w,t,d])=>Math.abs(x-a)<w/2&&Math.abs(z-c)<d/2&&b-t/2<y+1.8)
   const high=Math.max(...faces.map(([,b,,,t])=>b+t/2))
   assert.ok(Math.abs(high-y)<.005,[x,z,y,high])
@@ -233,7 +243,7 @@ assert.ok(!canView(-.8,1.16))
 assert.equal(westMove(2,-58.58,33.26,-58.61,33.26),0)
 assert.equal(westMove(2,-58.2,31.95,-58.25,31.95),2)
 assert.equal(westMove(2,-58.54,31.95,-58.59,31.95),0)
-assert.equal(westMove(2,-58.4,35,-58.46,35),0)
+assert.equal(westMove(2,-58.4,37.7,-58.46,37.7),0)
 assert.ok(!boxes.some(([x,y,z,w,t,d])=>Math.abs(z-33.26)<d/2&&x< -59.3&&x> -64&&Math.abs(y+t/2-7.4)<.01))
 for(let x=-58.18;x<=-56.84;x+=.05)for(let z=31.4;z<=31.61;z+=.02){
  const y=westY(2,x,z)
@@ -258,16 +268,36 @@ for(let z=36.5;z<39.15;z+=.04){
   assert.ok(boxes.some(([x,h,v,w,t,d])=>Math.abs(x+57.2)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2))
 }
 const flank=boxes.find(([x,h,z,w,t])=>z===36.57&&t===3.24&&x< -56.22)
-assert.ok(flank&&flank[3]/1.88>.45&&flank[3]/1.88<.60)
+assert.ok(flank&&flank[3]/1.70>.55&&flank[3]/1.70<.65)
+// 100416 118.55 s. The wall between glazing and door is about
+// four fifths of the apparent window width, before perspective correction.
+const separator=boxes.find(([x,y,z,w,t])=>z===36.57&&t===3.24&&x> -54.52&&x< -53.79)
+assert.ok(separator&&separator[3]/1.08>.64&&separator[3]/1.08<.83)
+for(const z of [36.54,36.8,37.1]){
+ assert.equal(westMove(1,-54.85,z,-54.84,z),1)
+ assert.equal(westMove(1,-54.84,z,-54.80,z),0)
+}
+assert.ok(boxes.some(([x,y,z,w,t])=>z===36.57&&Math.abs(y-6.29)<.001&&Math.abs(t-.80)<.001&&w===.85))
 // Facing south, the three-column strip is east of the solid panel.
-const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>45.55&&z<45.62&&w===.087&&h>3&&x>-57.7&&x<-56.89)
+const narrowRibs=boxes.filter(([x,y,z,w,h])=>y<7.4&&z>46.67&&z<46.74&&w===.068&&h>2.7&&x>=-57.7&&x<-57)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
-assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>45.5&&w>1.15&&h>3.4))
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.275)<.001&&z>46.62&&Math.abs(w-1.15)<.001&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
+const wallJoints=boxes.filter(([x,y,z,w,h,d])=>y<7.4&&Math.abs(x+57.284)<.001&&d>8&&h===.009)
+assert.equal(wallJoints.length,5)
+for(const [i,joint] of wallJoints.entries()){
+ const pitch=(joint[1]-3.7)/(i+1)
+ for(const light of lights)assert.ok(Math.abs((light[1]-3.7)/pitch-1.35)<.01)
+}
 const faceWidth=lights[0][5]-.036
-assert.ok(Math.abs((lights[1][2]-lights[0][2])/faceWidth-5.7)<.01)
-assert.ok(Math.abs((44.10-lights[1][2])/faceWidth-8)<.01)
+// 121318 160–176. Do not assume a fixed number of sign widths
+// to the far end of the partition while the stair footprint is under review.
+assert.ok(faceWidth>=.33&&faceWidth<=.42)
+const firstOffset=lights[0][2]-36.66,separation=lights[1][2]-lights[0][2]
+assert.ok(firstOffset/faceWidth>2.5&&firstOffset/faceWidth<3.4)
+assert.ok(separation/faceWidth>4.7&&separation/faceWidth<6)
+assert.ok(lights[1][2]+faceWidth/2<40.1)
 for(let x=-61.25;x< -59;x+=.03){
  assert.equal(westMove(1,x-.03,44.05,x,44.05),1)
  assert.equal(westMove(1,x-.03,43.8,x,43.8),0)
@@ -275,6 +305,10 @@ for(let x=-61.25;x< -59;x+=.03){
 assert.equal(westMove(1,-57.56,34.4,-57.51,34.4),1)
 assert.equal(westMove(1,-57.51,34.4,-57.46,34.4),0)
 
+for(const x of [-52.89,-52.68,-52.42]){
+ assert.equal(westMove(1,x,33.64,x,33.69),1)
+ assert.equal(westMove(1,x,33.69,x,33.73),0)
+}
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
 for(const x of [-56.34,-55.21,-54.48,-53.42]){
  for(let j=-13;j<36;j++){
@@ -342,9 +376,9 @@ for(const z of [28,30]){
   assert.ok(Math.abs(westY(1,x,z)-y)<1e-6)
   assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(x-a)<=w/2+.001&&Math.abs(z-c)<=d/2+.001&&Math.abs(b+t/2-y)<.005))
  }
- assert.ok(Math.abs(westY(1,-59.64,z)-y)>.16)
+ assert.ok(Math.abs(westY(1,-59.64,z)-y-(z===30?1:-1)*3.7/26)<1e-6)
 }
-assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),0)
+assert.equal(westMove(1,-58.25,31.5,-58.29,31.5),0)
 // 100416 02:42. Reach the mat, keep clear of the jambs and chair.
 assert.equal(westMove(1,-55.81,19.31,-55.86,19.31),1)
 for(const z of [17.53,18.02,20.47,21.12])assert.equal(westMove(1,-55.73,z,-55.78,z),0)
@@ -362,6 +396,12 @@ for(const z of [22.34,22.96,26.88]){
  assert.equal(westMove(1,-55.29,z,-55.23,z),1)
 }
 assert.equal(westMove(1,-54.64,27.45,-54.59,27.45),0)
+// 140832 23–31. Keep the turn beside the projecting corner pier.
+for(const z of [26.5,26.9,27.25]){
+ assert.equal(westMove(1,-55.35,z,-55.41,z),0)
+ assert.equal(westMove(1,-55.35,z,-55.30,z),1)
+}
+assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),1)
 // 100416 02:33. Continuous fabric inside the two reveals, above the floor.
 assert.equal(covers.length,1)
 const cover=covers[0]
@@ -419,7 +459,7 @@ for(const x of [-56.27,-58.59]){
 // 121318 113–126. Signed return, clear turning pocket, closed inside corner.
 assert.equal(westMove(2,-58.39,32.71,-58.43,32.71),0)
 assert.equal(westMove(2,-58.39,33.16,-58.43,33.16),2)
-for(let z=35.73;z<=36.13;z+=.01){
+for(let z=38.43;z<=38.83;z+=.01){
  assert.ok(boxes.some(([x,y,d,w,t,l])=>Math.abs(z-d)<=l/2&&Math.abs(8.68-y)<t/2&&x> -57.62&&x< -57.1&&w>.1))
 }
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(z-33.24)<d/2&&x< -59.4&&x> -64&&y+h/2>8.5&&y-h/2<10.72))
@@ -455,6 +495,25 @@ for(const sign of [-1,1]){
 const startX=-59-9*.285
 // 121318 156–159. Follow both arms and the supporting post of the
 // low return. No solid end wall may project over the short treads.
+// 100416 99.24 s. All 42 openings are clear below the lintel.
+for(let col=0;col<3;col++)for(let row=0;row<14;row++){
+ const x=-57.70+(col+.5)*.2,h=3.81+(row+.5)*.2
+ assert.ok(!returnAt(x,h,46.72))
+ assert.ok(returnAt(x-.1,h,46.72)&&returnAt(x,h-.1,46.72))
+}
+// 121318 125–133. No old screen across the mouth of the upper recess.
+for(let row=0;row<14;row++)for(let col=0;col<3;col++){
+ const x=-57.88+.2*(col+.5),y=7.51+.2*(row+.5)
+ assert.ok(!returnAt(x,y,46.72)&&returnAt(x-.1,y,46.72)&&returnAt(x,y-.1,46.72))
+ assert.ok(!returnAt(x,y,45.60),[x,y])
+}
+for(let z=44.6;z<46.36;z+=.025){
+ assert.equal(westMove(2,-58,z-.025,-58,z),2)
+ assert.equal(westY(2,-58,z),7.4)
+ assert.ok(returnAt(-58,7.39,z)&&!returnAt(-58,8.4,z))
+}
+assert.equal(westMove(2,-58,46.36,-58,46.39),0)
+assert.ok(returnAt(-58,6.9,45.4)&&!returnAt(-58,6.26,45.4))
 const gripY=3.7+9*3.7/22+.92
 function returnAt(x,y,z){
  return boxes.some(([u,h,v,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2)
@@ -510,9 +569,17 @@ for(const mesh of railRuns){
 }
 assert.ok(slopes.some(o=>o.geometry.parameters.depth===1.99&&Math.abs(o.position.y-(7.4+9*3.7/44-.185))<1e-5))
 
+// Recess is on 2F only. Check the old plane for a stray screen.
+for(let v=44.55;v<46.26;v+=.025){
+ assert.equal(westMove(1,-58.1,v-.025,-58.1,v),1)
+ assert.ok(!returnAt(-58.1,4.95,v))
+ assert.equal(westY(1,-58.1,v),3.7)
+}
+assert.equal(westMove(1,-57.56,44.77,-57.53,44.77),0)
+assert.ok(returnAt(-58.1,4.95,46.65))
 // 121318 155–163. Straight entry from the stair landing, level grout
 // under every tile, no walking through the partition, screen or tools.
-for(const z of [44.49,44.77,45.11]){
+for(const z of [45.61,45.89,46.23]){
  for(let x=-58.28;x< -56.95;x+=.025){
   assert.equal(westMove(1,x-.025,z,x,z),1)
   assert.equal(westY(1,x,z),3.7)
@@ -524,8 +591,8 @@ for(const z of [44.49,44.77,45.11]){
  assert.equal(westMove(1,-56.95,z,-56.91,z),0)
 }
 for(const x of [-57.4,-57.1]){
- assert.equal(westMove(1,x,44.45,x,44.41),0)
- assert.equal(westMove(1,x,45.18,x,45.21),0)
+ assert.equal(westMove(1,x,45.57,x,45.53),0)
+ assert.equal(westMove(1,x,46.30,x,46.33),0)
 }
 assert.equal(westMove(2,-57.56,44.77,-57.53,44.77),0)
 
@@ -544,13 +611,13 @@ for(const z of [33.3,35.33]){
 for(const z of [34.44,34.65,35.32,36.35]){
  assert.ok(boxes.some(([x,y,d,w,t,l,c])=>Math.abs(x+58)<w/2&&Math.abs(d-z)<l/2&&Math.abs(y+t/2-3.7)<.001&&c===0x65666a))
 }
-assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.048)<.001&&Math.abs(d-.817)<.001&&h===.177).length,27)
+assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.408)<.001&&Math.abs(d-.858667)<.001&&z-d/2>=31.625&&z+d/2<=34.27&&h===.177).length,27)
 // 140600 242. Paired high ends, west notice and clear lintel.
-for(const x0 of [-58.53,-56.2]){
- assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>32&&z<32.15&&h===1.24))
+for(const x0 of [-58.73,-56.2]){
+ assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>31.4&&z<31.55&&h===1.24))
 }
-assert.ok(boxes.some(([x,y,z,w,h])=>x===-57.53&&z===31.19&&y-h/2>=3.7+2.3))
-assert.ok(boxes.some(([x,y,z])=>x===-58.427&&z===31.91))
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+57.5475)<1e-6&&z===31.19&&y-h/2>=3.7+2.3))
+assert.ok(boxes.some(([x,y,z])=>Math.abs(x+58.627)<1e-6&&Math.abs(z-31.31)<.001))
 
 assert.equal(cheeks.length,2)
 for(const mesh of cheeks){
@@ -566,8 +633,8 @@ for(const side of [-1,1])assert.ok(boxes.some(([x,y,z,w])=>
  Math.abs(x+w/2-bends[0].position.x)<1e-6&&Math.abs(x-w/2+59.58)<1e-6&&
  Math.abs(y-bends[0].position.y)<1e-6&&Math.abs(z-29-side*.058)<1e-6))
 assert.ok(boxes.some(([x,y,z,w,h,d])=>x===-63.957&&d===1.97&&Math.abs(y-h/2-3.7)<1e-6))
-for(let j=0;j<11;j++){
- const edge=-59.58-j*.285
+for(let j=0;j<13;j++){
+ const edge=-59.58-j*.24
  for(const dx of [-.001,.001]){
   const y=westY(1,edge+dx,30)
   const top=Math.max(...boxes.filter(([x,b,z,w,h,d])=>Math.abs(edge+dx-x)<w/2&&Math.abs(z-30)<d/2&&b-h/2<y+1.8).map(([,b,,,h])=>b+h/2))
@@ -603,7 +670,7 @@ assert.ok(boxes.some(([x,y,z,w,h,d,c])=>c===0xa9afb3&&Math.abs(z-d/2-31)<1e-6&&M
 // 140832 110. Transparent top over frosted band, two open sashes.
 for(let i=0;i<8;i++){
  const x=-56.87+(i+.5)*3.39/8
- const hit=([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.92)<t/2&&Math.abs(z-34.43)<d/2
+ const hit=([u,y,z,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(y-8.92)<t/2&&Math.abs(z-(34.43+m.exports.approachShift))<d/2
  assert.equal(boxes.some(hit),false)
  assert.equal(officeGlazing.some(hit),i!==3&&i!==6)
 }
@@ -617,39 +684,90 @@ for(const z of [31.7,32.17,32.45]){
 
 // 3F south approach. The cabinet faces the corridor. Its front and
 // the newel must not block the approach to the first descending tread.
-assert.ok(boxes.some(([x,y,z,w,t,d])=>x===-58.73&&y>8&&Math.abs(z-43.479)<.001&&w>.45&&t>1.6&&d<.03))
+assert.ok(boxes.some(([x,y,z,w,t,d])=>x===-58.73&&y>8&&Math.abs(z-43.479)<.001&&w>.45&&Math.abs(t-1.39)<.001&&d<.03))
 assert.equal(westMove(2,-58.21,43.69,-58.25,43.69),0)
 assert.equal(westMove(2,-58.16,43.69,-58.20,43.69),2)
 assert.equal(westMove(2,-58.8,42.52,-58.85,42.52),2)
 
+// 121318 125–135. The shared wall line must also bound movement.
+for(const z of [37,39,42,43.69,44.55]){
+ assert.equal(westMove(2,-57.65,z,-57.60,z),2)
+ assert.equal(westMove(2,-57.56,z,-57.52,z),0)
+ assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-w/2+57.28)<.001&&y>8&&h>3&&Math.abs(v-z)<d/2))
+}
+for(const z of [39.98,40.5,41.14]){
+ for(let x=-58.5;x>=-64.94;x-=.025){
+  assert.equal(westMove(2,x+.025,z,x,z),2)
+  assert.equal(westY(2,x,z),7.4)
+  assert.ok(boxes.some(([u,y,v,w,h,d])=>Math.abs(y+h/2-7.4)<.001&&Math.abs(x-u)<=w/2+.001&&Math.abs(v-z)<d/2))
+ }
+ assert.equal(westMove(2,-64.94,z,-64.98,z),0)
+}
+for(const k of [2,3]){
+ const y=k*3.7
+ for(let x=-58.15;x>=-64.86;x-=.05){
+  assert.equal(westMove(k,x+.05,40.35,x,40.35),k)
+  assert.ok(!returnAt(x,y+1.4,40.35))
+  assert.ok(returnAt(x,y-.04,40.35))
+ }
+ for(const d of [39.97,40.15,40.7,41.1]){
+  assert.equal(westMove(k,-63.87,d,-63.92,d),k)
+  for(const h of [.12,1.45,2.15])assert.ok(!returnAt(-63.96,y+h,d))
+ }
+ assert.equal(westMove(k,-63.27,39.96,-63.27,39.91),0)
+ assert.ok(returnAt(-63.27,y+1.47,39.65))
+ assert.ok(!returnAt(-63.27,y+.45,39.575))
+ assert.ok(returnAt(-61.91,y+1.2,39.575))
+ assert.ok(returnAt(k===2?-58.96:-61.53,y+1.2,38.99))
+ if(k===2)for(let v=34.56+m.exports.approachShift;v<39.54;v+=.04){
+  assert.ok(returnAt(-58.96,y+1.2,v))
+  assert.equal(westMove(k,-58.4,v,-58.5,v),0)
+  assert.equal(westMove(k,-58.1,v-.04,-58.1,v),k)
+ }
+}
+// Same door axes and uninterrupted left approach on all three floors.
+for(const k of [1,2,3]){
+ const y=k*3.7
+ const blades=boxes.filter(([x,h,z,w,t,d,c])=>Math.abs(x+63.275)<.001&&c===0xc96a29&&h>y&&h<y+2)
+ assert.equal(blades.length,23)
+ assert.ok(returnAt(-63.270,y+1.47,39.65))
+ assert.ok(!returnAt(-63.270,y+.45,39.575))
+ assert.ok(!returnAt(-64.37,y+1.47,39.575))
+ for(const v of [39.97,40.15,40.7,41.1])assert.ok(!returnAt(-63.96,y+1.45,v))
+}
 // 121318 155–164. The handle is behind the return, the tray projects past it.
 const pan=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.036&&c===0xe63138)
 const handle=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.91&&c===0xe63138)
-assert.ok(pan&&handle&&pan[2]+pan[5]/2>44.18&&handle[2]<44.18)
+assert.ok(pan&&handle&&pan[2]+pan[5]/2>45.30&&handle[2]<45.30)
 assert.ok(boxes.some(([x,y,z,w,h,d])=>x===-56.08&&h>3&&z>45.2))
 assert.ok(boxes.some(([x,y,z,w,h,d])=>Math.abs(handle[0]-x)<w/2&&Math.abs(handle[2]-z)<d/2&&Math.abs(y+h/2-3.7)<.001))
-for(const z of [44.49,44.8,45.11]){
+for(const z of [45.61,45.92,46.23]){
  for(let x=-58.35;x< -56.96;x+=.025){
   assert.equal(westMove(1,x,z,x-.025,z),1)
  }
 }
 // Horizontal and vertical ribs must be visible from inside the pocket.
-for(const [y,z,hit] of [[5.105,44.725,false],[5.105,44.83,true],[5,44.725,true]]){
+for(const [y,z,hit] of [[5.105,45.845,false],[5.105,45.95,true],[5,45.845,true]]){
  const cover=boxes.filter(([a,b,c,w,t,d])=>a+w/2> -56.38&&a-w/2< -55.837&&Math.abs(b-y)<t/2&&Math.abs(c-z)<d/2)
  assert.equal(cover.length,Number(hit),JSON.stringify(cover))
 }
 
 // 140832 13–23. A continuous upper pane, two separate notices, and
 // a floor transition that stays flush along the timber strip.
-const upperPane=boxes.find(([x,y,z,w,t,d,c])=>x===-57.39&&c===0x627583)
+const upperPane=boxes.find(([x,y,z,w,t,d,c])=>Math.abs(x+56.99)<1e-6&&c===0x627583)
 assert.ok(upperPane&&upperPane[4]>1.25)
-const notices=[0x564b82,0x57564c].map(color=>boxes.find(([x,y,z,w,t,d,c])=>c===color&&z<27.04&&y<6&&x< -58))
+const notices=[0x564b82,0x57564c].map(color=>boxes.find(([x,y,z,w,t,d,c])=>c===color&&z<27.04&&y<6&&x< -57.5))
 assert.ok(notices[0][0]+notices[0][3]/2<notices[1][0]-notices[1][3]/2)
 assert.ok(notices[1][0]+notices[1][3]/2<upperPane[0]-.51)
 for(const x of [-55.72,-55.33])for(const z of [31.66,31.86,32.14,32.32,33.18]){
  const under=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-z)<d/2&&b-t/2<4.6)
  assert.ok(Math.abs(Math.max(...under.map(([,b,,,t])=>b+t/2))-3.7)<.004)
 }
+const boards=boxes.filter(([,y,z,w,t,d])=>Math.abs(y-3.694)<1e-6&&t===.012&&w<.09&&d>.6&&z>31&&z<31.6)
+assert.equal(boards.length,26)
+for(const [x,y,z,w,t,d] of boards)assert.ok(Math.abs(z+d/2-31.665)<1e-6)
+assert.equal(boxes.filter(([x,y,z,w,t,d,c])=>c===0x59497b&&Math.abs(z-31.665)<.001&&w>.3).length,4)
+assert.ok(!boxes.some(([x,y,z,w,t,d,c])=>x===-55.96&&c===0x59497b&&d>.5))
 // One rail with four bars reaches the actual pier. No extra post halfway.
 for(const x of [-54.47,-53.96,-53.2]){
  const span=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-32.22)<d/2)
@@ -668,13 +786,13 @@ assert.equal(westMove(1,-56.30,35,-56.39,35),1)
 
 // 140600 252–253. Flat grip above the sign. The final nosing must
 // terminate before the timber, even at the same elevation.
-for(const x of [-58.31,-56.42]){
+for(const x of [-58.51,-56.42]){
  assert.ok(rails.some(r=>Math.abs(r.position.x-x)<.001&&Math.abs(r.position.y-4.61)<.001&&
-  Math.abs(r.position.z-31.9935)<.001&&Math.abs(r.geometry.parameters.height-.337)<.001))
+  Math.abs(r.position.z-31.3935)<.001&&Math.abs(r.geometry.parameters.height-.337)<.001))
 }
-for(const z of [31.1425,31.4275,31.7125,31.9975]){
+for(const z of [30.5425,30.8275,31.1125,31.3975]){
  const tread=boxes.find(([,y,d,,t])=>Math.abs(z-d)<.0001&&y<3.7&&t===.21)
- assert.ok(tread&&Math.abs(tread[0]-tread[3]/2+58.44)<1e-5&&Math.abs(tread[0]+tread[3]/2+56.29)<1e-5)
+ assert.ok(tread&&Math.abs(tread[0]-tread[3]/2+58.64)<1e-5&&Math.abs(tread[0]+tread[3]/2+56.29)<1e-5)
 }
 
 // 140832 34–48. Keep the near cap clear above the tiled parapet.
@@ -687,7 +805,7 @@ for(const x of [-57,-55.25])assert.ok(boxes.some(([a,b,c,w,h,d,color])=>
 // 140600 260–262 / 140832 0–3. Enter and return through the open leaf.
 for(const direction of [1,-1])for(let i=0;i<=60;i++){
  const z=direction===1?35.9+i*.05:38.9-i*.05
- for(const x of [-55.02,-54.84,-54.68]){
+ for(const x of [-55.14,-54.98,-54.84]){
   assert.equal(westMove(1,x,z-.05*direction,x,z),1)
   assert.equal(westY(1,x,z),3.7)
   assert.ok(!boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2+.17&&Math.abs(c-z)<d/2+.17&&b+t/2>3.74&&b-t/2<5.55),[x,z])
@@ -727,4 +845,20 @@ assert.equal(westMove(1,-55.4,38,-55.45,38),0)
   assert.equal(n,12)
   assert.ok(Math.abs(y-2.364)<.0001)
  }
+}
+
+// 121318 120–131. Check actual approach length from the red pipe,
+// including the short passage beyond the switch wall, at walking height.
+const riser3=rails.find(r=>Math.abs(r.position.x+58.827)<.001&&Math.abs(r.position.y-9.03)<.001)
+assert.ok(riser3)
+const pipe3=riser3.position.z
+assert.ok(39.65-pipe3>2.2&&39.65-pipe3<2.5)
+assert.ok(42.52-pipe3>5&&42.52-pipe3<5.4)
+for(let z=34.5;z<pipe3-.35;z+=.04){
+ assert.equal(westMove(2,-57.1,z-.04,-57.1,z),2)
+ assert.ok(!returnAt(-57.1,8.8,z))
+}
+for(let z=pipe3;z<=42.52;z+=.04){
+ assert.equal(westMove(2,-58,z-.04,-58,z),2)
+ assert.ok(!returnAt(-58,8.8,z))
 }

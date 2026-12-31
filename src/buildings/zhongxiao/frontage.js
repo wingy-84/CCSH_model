@@ -145,7 +145,7 @@ export function buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass
  const upperSteps=[]
  westStair((u,...args)=>box(u+westShift,...args),
   {add(mesh){mesh.position.x+=westShift;scene.add(mesh)}},finish.stoneMap,
-  (u,...args)=>upperSteps.push([u+westShift,...args]))
+  (u,...args)=>upperSteps.push([u+westShift,...args]),-49.16-westShift)
  galleryDetails(box,wings,scene)
  // First-floor seating below the east landing.
  box(13.16,1.65,35.74,.72,3.3,.72,stone)

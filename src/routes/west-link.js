@@ -1,3 +1,4 @@
+import {westSurvey} from '../core/west-survey.js'
 import {approach,approachY} from './west-profile.js'
 import {westBay} from '../environment/west-bay.js'
 import {TorusGeometry} from 'three'
@@ -5,6 +6,12 @@ import {TorusGeometry} from 'three'
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
 // 170957 01:28–33. The padded column lines up with the line after the numbers.
 export const westStart={edge:-47.46,line:-46.16,postZ:21.43,treeX:-44.85,treeZ:20.72}
+// Measured from the court jamb to the outside of the pad. Share the
+// visible cheek and the collision footprint, independent of the track.
+const cheekEnd=westSurvey.padX+.21
+export const courtCheek=[(westSurvey.jamb+cheekEnd)/2,westSurvey.courtEnd,cheekEnd-westSurvey.jamb,.22]
+export const matBays=[20.23,17.99,15.87]
+export const matDeck=[-48.05,(21.25+14.83)/2,1.58,21.25-14.83]
 export const linkX=(approach.left+approach.right)/2,half=(approach.right-approach.left)/2
 export const approachCut=[approach.left,approach.right,-1.11,.005,approach.toe,approach.crest]
 export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
@@ -27,7 +34,7 @@ export function linkFree(x,z){
  return Math.abs(x-linkX)<half-.48
 }
 // Only replace the ground-level screen. The upper white passage stays.
-export const arcadeCut=[-49.29,-47.08,-1.08,2.69,11.15,30.02]
+export const arcadeCut=[westSurvey.jamb-.18,-47.08,-1.08,3.18,11.15,westSurvey.courtEnd+.02]
 export function westLink(b,grade){
  const stone=0x9c9990,trim=0xbdbab0,metal=0xb1b6bb
  // 01:11.65, left of the tree. Shutters sit behind the padded pier.
@@ -141,26 +148,32 @@ export function westLink(b,grade){
    b(-48.52,-.16,z+i*.409,.033,.08,.15,metal)
   }
  }
- b(-48.2,-.8,20.23,1.46,.42,2.03,tile)
- for(let i=0;i<8;i++)b(-48.09+.035*Math.sin(i),-.54+i*.09,20.23+.052*Math.cos(i),1.01,.086,1.8,i%2?0x238465:0x306858)
+ // 170957 01:26–34. Recessed door and storage share the same covered
+ // court frontage. Carry the outer beam between the padded columns.
+ const outer=westStart.line,inner=westSurvey.jamb
+ const run=westSurvey.courtEnd-14.83,centre=westSurvey.courtEnd-run/2
+ b((inner+outer)/2,3.14,centre,outer-inner,.18,run,tile)
+ b(outer,2.89,centre,.32,.42,run,stone)
+ for(const z of [14.99,17.99,21.43,24,27.96,29.69])
+  b((inner+outer)/2,2.86,z,outer-inner,.4,.27,stone)
+ const [deckX,deckZ,deckW,deckD]=matDeck
+ b(deckX,-.82,deckZ,deckW,.47,deckD,tile)
+ for(const z of matBays){
+  for(let i=0;i<(z===20.23?8:6);i++)
+   b(deckX+.16+.025*Math.sin(i),-.54+i*.09,z+.03*Math.cos(i),1.19,.086,1.8,i%2?0x238465:0x306858)
+ }
  const {line,postZ}=westStart
  // 01:30. The near pad is behind the low wall, west of the lane numbers.
- const near=westStart.edge, floor=-1.04
+ const near=westSurvey.padX, floor=-1.04
  for(const [x,z,y] of [[line,postZ,-1.055],[near,29.69,floor]]){
   b(x,(3.08+y)/2,z,.37,3.08-y,.37,tile)
   b(x,y+.89,z,.51,1.78,.51,0x218762)
   for(const dx of [-.23,.23])b(x+dx,y+.89,z+.256,.019,1.74,.015,0x409a76)
   b((x-48.51)/2,2.73,z,x+48.91,.34,.42,stone)
  }
- b(line,2.87,(postZ+19.04)/2,.4,.36,postZ-19.04,stone)
- const cheekWidth=near+48.65
- b(near-cheekWidth/2+.21,floor+.55,30,cheekWidth,1.1,.22,stone)
- b(near-cheekWidth/2+.21,floor+1.13,30,cheekWidth,.06,.24,trim)
- // Projecting sill, rolled mats and mesh below the two barred bays.
- for(const z of [17.99,15.87]){
-  b(-48.35,-.8,z,1.48,.42,2.05,tile)
-  for(let j=0;j<6;j++)b(-48.13+.03*Math.sin(j),-.54+j*.088,z,1.01,.084,1.73,j%2?0x258d76:0x286858)
- }
+ const [cx,cz,cw,cd]=courtCheek
+ b(cx,floor+.55,cz,cw,1.1,cd,stone)
+ b(cx,floor+1.13,cz,cw,.06,cd+.02,trim)
  for(const z of [21.71,23.72]){
   b(-48.18,-.4,z,.06,1.16,.06,metal)
   b(-48.18,.13,z,.068,.25,.068,0xd3b753)

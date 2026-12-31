@@ -1,3 +1,4 @@
+import {westSurvey} from '../core/west-survey.js'
 import {IcosahedronGeometry} from 'three'
 // Local layout fitted to 170957 01:51–02:04, 100416 00:20–40 and
 // 162848 01:10–28. Tile pitch and walking speed are estimates.
@@ -8,9 +9,9 @@ const west=wall-pier/2, east=-49.28
 // measurement uses its downhill face. Keep the red bay independent.
 // 162848 01:26–29 and 100416 00:14.45–16.5. The door face is
 // inside the shutter. The road and footpath have independent crests.
-const portal=-69.3, drain=portal+14.25, door=portal+.43
+const portal=-69.3, drain=portal+westSurvey.drainRun, door=portal+.43
 const mirror=door+4.37,walkStart=portal+2.57
-const rampPier=portal+7.40-pier/2, padStart=door+3.29
+const rampPier=portal+7.40-pier/2, padStart=portal+westSurvey.apron
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
@@ -22,14 +23,14 @@ export const westBay={groundCut:edge-.07,pathCrest,mirrorBase,padStart,walkStart
 // The planter returns to the level red terrace, independently of the
 // lower kerb. Retain that datum when the neighbouring paving is graded.
 export const terraceParts=new WeakSet()
-export const streetDrop=1.85
+export const streetDrop=3.1-westSurvey.landingRise
 export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(pathCrest-x)/(pathCrest-walkStart)))
 // The extension of the landing meets the path in two planar triangles.
 export function turningGrade(x,z){
  const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(mirrorBase.path-49.5)-1
  return -streetDrop+Math.max(0,t)*(pathGrade(padStart)+streetDrop)
 }
-export function streetBay(b,block){
+export function streetBay(b,block,landingEdge,pocketDepth){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
  const next=westBay.outer
@@ -51,8 +52,17 @@ export function streetBay(b,block){
  }
  // The underside over the flight is the sloping stair soffit, not a flat canopy.
  span(end-pier/2,-59.36,3.55,46.50,.30,5.72,concrete)
- span(-59.36,wall,3.55,47.47,.30,3.78,concrete)
- span(wall,east+pier/2,3.55,46.50,.30,5.72,concrete)
+ const jamb=landingEdge-3.2
+ span(-59.36,jamb,3.55,47.47,.30,3.78,concrete)
+ span(jamb,wall,3.445,45.59+pocketDepth/2,.09,.02+pocketDepth,concrete)
+ span(jamb,wall,3.55,47.48+pocketDepth/2,.30,3.76-pocketDepth,concrete)
+ // The stair landing supplies the top 210 mm over the street slab.
+ // Keep its soffit at 3.40 and the tile bed at 3.49. The last
+ // course reaches the recessed grille.
+ if(!(landingEdge>wall&&landingEdge<east+pier/2))throw Error('Invalid west landing edge')
+ span(wall,landingEdge,3.445,44.62+pocketDepth/2,.09,1.96+pocketDepth,concrete)
+ span(wall,landingEdge,3.55,47.48+pocketDepth/2,.30,3.76-pocketDepth,concrete)
+ span(landingEdge,east+pier/2,3.55,46.50,.30,5.72,concrete)
  span(end-pier/2,east+pier/2,3.30,westBay.beamZ,.80,.84,0x827f77)
  span(end-pier/2,east+pier/2,3.10,49.675,.024,.016,0x514f49)
  // A single return behind the first column, then the recessed square grille.

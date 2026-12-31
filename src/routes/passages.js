@@ -1,15 +1,17 @@
+import {pocketDepth} from '../buildings/zhongxiao/west-stair.js'
 import {streetBay} from '../environment/west-bay.js'
 import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
 import {subtractBoxes,openings,eastDeck} from '../routes/east-route.js'
 import {entranceGeometry,ramps,portalX} from '../buildings/parking/vehicle-entry.js'
-import {approachCut,linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
+import {westSurvey} from '../core/west-survey.js'
+import {courtCheek,matDeck,approachCut,linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
 import {eastWash,washCut,doorCut} from '../buildings/zhongxiao/east-wash.js'
 import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
 import {hallCollision} from '../buildings/zhongxiao/hall-collision.js'
 import {buildTour,cuts as tourCuts} from '../routes/dec18-route.js'
 
-export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage}){
+export function buildPassages({westShift,upperSteps,batches,cube,finish,scene,box,block,grade,foliage}){
  const portalCuts=[
   [portalX-.22,-59.8,-.38,3.1,37.8,43.8],
   [portalX-.22,ramps[0].end,-.38,3.12,46.24,49.15],
@@ -24,10 +26,9 @@ export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,gr
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[approachCut,linkCut,recessCut,arcadeCut])
  westLink(box,grade)
  block(westStart.line,westStart.postZ,.51,.51)
- block(westStart.edge,29.69,.51,.51)
- block((westStart.edge-48.23)/2,30,westStart.edge+48.65,.22)
- for(const z of [17.99,15.87])block(-48.35,z,1.48,2.05)
- block(-48.2,20.23,1.46,2.03)
+ block(westSurvey.padX,29.69,.51,.51)
+ block(...courtCheek)
+ block(...matDeck)
  trackRamp(box)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut,doorCut])
  eastWash(box)
@@ -35,7 +36,7 @@ export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,gr
  sharedStair(box,scene)
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
- streetBay(box,block)
+ streetBay(box,block,westShift-55.8,pocketDepth)
  buildTour(box,scene)
  for(const step of upperSteps)box(...step)
  xinyiFront(box,scene,block)

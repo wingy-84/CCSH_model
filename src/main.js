@@ -55,7 +55,7 @@ const {parking,foliage,crown,branch}=buildLandscape({box,batches,finish,block,gr
 let deck=0,active=null
 const routeHint=document.querySelector('#routeHint')
 const {views}=buildViews({gate,wings,westShift})
-const {hitsHall}=buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
+const {hitsHall}=buildPassages({westShift,upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
 const {tourStart}=buildViewList({views,westShift})
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
@@ -112,7 +112,7 @@ const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,eleva
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)
- if(!next)return
+ if(!next||chapter.blocks(next.deck,u,v))return
  deck=next.deck
  active=next.active
  x=u;z=v

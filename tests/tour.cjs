@@ -4,13 +4,13 @@ const {chromium}=require('playwright-core')
 const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
- [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,39.64],[-55.35,39.64],[-55.35,37.12],[-53.36,37.12],[-53.36,33.26],
+ [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,40.04],[-55.35,40.04],[-55.35,37.12],[-53.36,37.12],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-36.98],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
  [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-27.95],[5,-27.95],[18.1,-27.95]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
-const grille=[[-52.49,44.57],[-58,44.57],[-58,39.64],[-55.35,39.64],[-55.35,37.12],[-53.36,37.12],[-52.94,36.52],[-52.94,44.52],[-58.3,44.52],[-58.3,42.52],[-53.36,42.52]]
+const grille=[[-52.49,44.57],[-58,44.57],[-58,40.04],[-55.35,40.04],[-55.35,37.12],[-53.36,37.12],[-52.94,36.52],[-52.94,44.52],[-58.3,44.52],[-58.3,42.52],[-53.36,42.52]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-25.32],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,[...grille.slice(2,4),[-55.35,42.12],[-52.94,42.12],grille[7]]])
 const sideBay=[[-53,44.57],[-51,44.57],[-51,49.75],[-51,49.86],[-46.1,49.86],[-51,49.86],[-51,44.57],[-46.1,44.57],[-46.1,39.67],[-46.1,44.57],[-50,44.57],[-48.12,44.57]]
@@ -19,7 +19,10 @@ routes.push([0,sideBay],[0,[...sideBay].reverse()])
 const cabinet=[[-53.36,33.26],grille[5]]
 assert.ok(grille[6][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(6)]],[1,[...cabinet,...grille.slice(0,5).reverse()]])
-routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,39.64],[-58,39.64],[-58,38.92],[-60.14,38.92],[-58,38.92],[-58,44.57],[-53,44.57]]])
+// From the stair to the blue tiles and back to the common landing.
+const cleaningTurn=[[-53.36,44.52],[-53.36,46.18],[-52.24,46.18],[-53.36,46.18],[-53.36,44.52]]
+
+routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,40.04],[-58,40.04],[-58,40.26],[-60.14,40.26],[-58,40.26],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
@@ -198,13 +201,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const x of [-52.8,-51.46,-49.25]){
     if(!hit(x,.31,51.58)||hit(x,.31,51.78)||hit(x,.48,51.58))errors.push(['street curb',x])
    }
+   // 170957 24.6–27.5. Check full-depth opening beside the new
+   // jamb and make sure the side route is not blocked by the old screen.
+   for(const y of [3.88,4.42,4.91,5.51]){
+    for(const v of [41.16,41.44,41.59])if(!hit(-59.24,y,v))errors.push(['missing rail pier',y,v])
+    for(const v of [40.14,40.26,40.38])if(hit(-59.24,y,v))errors.push(['false screen across vestibule',y,v])
+   }
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){
-    const z=41.865+col*.25
+    const z=41.6275+(col+.5)*.2575
     for(let row=0;row<11;row++){
      const y=4.115+row*.25
-     if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.125))errors.push(['grille bar',col,row])
+     if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.12875))errors.push(['grille bar',col,row])
      if(col>=7&&row===0){
       if(!hit(-59.24,y,z)||hit(-59.2,y,z))errors.push(['missing recessed sill',col])
       continue
@@ -213,10 +222,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
    }
    // 170957 00:28.5 resolves the high transom above the solid return.
-   for(let i=0;i<10;i++)for(let j=0;j<3;j++){
-    const x=-59.044+i*.232,y=4.395+j*.24
-    if(hit(x,y,45.46)||!hit(x-.116,y,45.46)||!hit(x,y-.12,45.46))errors.push(['south grille',i,j])
-    if(!hit(x,4.12,45.46))errors.push(['missing wall below grille',i])
+   for(let i=0;i<11;i++)for(let j=0;j<3;j++){
+    const x=-59.08+i*.18,y=4.25+j*.18
+    if(hit(x,y,45.46)||!hit(x-.09,y,45.46)||!hit(x,y-.09,45.46))errors.push(['south grille',i,j])
+    if(!hit(x,4.12,45.46)||!hit(x,4.89,45.46))errors.push(['missing wall below grille',i])
    }
    if(hit(-58.25,5.56,43.55))errors.push(['old divider at stair turn'])
    for(const z of [42.26,42.51,42.76]){
@@ -226,6 +235,26 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }
+   // 100416 78.78–80.15. Three raking bars terminate on the
+   // last tread, with no parallel rail continuing past the jamb.
+   const rake=[...batches.values()].flat().map(([m])=>m.elements).filter(e=>
+    Math.abs(e[12]+57.257)<.002&&e[13]>3.5&&Math.abs(e[2])>1.1&&Math.abs(e[1])>.5)
+   if(rake.length!==3||rake.some(e=>Math.abs(e[14]+e[2]/2-41.6275)>.001||
+      Math.abs(e[14]-e[2]/2-43.64)>.001||Math.abs(e[1]-1.336)>.001))
+    errors.push(['return rail profile',rake.length])
+   for(let j=1;j<=3;j++){
+    const d=j===3?41.5725:43.64-j*2.0125/3,h=2.364+j*1.336/3
+    if(!hit(-57.257,h+.67,d)||!hit(-57.257,h+.455,d))
+     errors.push(['return upright or plate',j])
+   }
+   if(!hit(-57.28,3.99,41.57)||hit(-57.257,4.4,41.22))errors.push(['return end'])
+   // Confirm both margins and forbid walking over the relocated cheek.
+   for(const u of [-58.82,-57.48]){
+    if(tourMove(1,u,41.32,u,41.36)!==0||tourMove(0,u,41.36,u,41.32)!==1)
+     errors.push(['return boundary',u])
+   }
+   if(tourMove(1,-57.47,41.22,-57.43,41.22)!==false||tourHeight(0,-57.3,42.2)!==undefined)
+    errors.push(['walk through return cheek'])
    // Level stone at the doorway, first tread inside the stairwell.
    for(const x of [-53.39,-53.60,-53.84]){
     if(tourHeight(0,x,44.57)!==.36||!hit(x,.32,44.57)||hit(x,.46,44.57))errors.push(['stone threshold',x])
@@ -235,7 +264,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!hit(-54.77,y,43.61)||hit(-55.45,y,43.61))errors.push(['stairwell opening',y])
    }
    // Open steelwork over the car ramp, including the shared corner.
-   if(!hit(-56.877,3.08,43.707))errors.push(['missing corner upright'])
+   if(!hit(-57.257,3.08,43.707))errors.push(['missing corner upright'])
    const rods=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
     Math.abs(m[12]+55.3375)<.001&&Math.abs(m[14]-43.707)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+2.925)<.001)
    rods.sort((a,b)=>a[13]-b[13])
@@ -249,7 +278,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   if(k===1){
    const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
    // Check real treads after cutting the street arcade and the 1F well.
-   if(points[0][0]===-53.36&&points.at(-1)[1]===44.52){
+   if(points[0][0]===-53.36&&points.at(-1)[1]===42.52){
+    for(const z of [36.82,37.44,38.55])for(const x of [-56.59,-56.38,-56.20]){
+     if(!solid(x,3.69,z)||solid(x,3.80,z))errors.push(['2F landing seam',x,z])
+    }
+    for(const [level,z] of [[1,30],[2,28],[1,28]])for(let j=0;j<13;j++){
+     const local=-59.58-(j+.5)*.24,u=local+westShift
+     const y=westY(level,local,z)
+     if(!solid(u,y-.02,z)||solid(u,y+.10,z))errors.push(['white stair tread or infill',u,y,z])
+    }
     for(const [floor,level] of [[44.52,1],[42.52,2]])for(let j=0;j<9;j++){
      const local=-59-(j+.5)*.285,u=local+westShift
      const y=westY(level,local,floor)
@@ -257,7 +294,45 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       if(!solid(u,y-.02,v)||solid(u,y+.08,v))errors.push(['missing tread or infill',u,y,v])
      }
     }
-    if(tourMove(1,-58,38.65,-58,38.61)!==false||!solid(-58,4.9,38.4))errors.push(['louvre return'])
+    // 121318 155–164. A single finish over the intact car lane soffit.
+    for(let i=0;i<6;i++)for(let j=0;j<5;j++){
+     const x=westShift-57.68+(i+.5)*1.88/6,z=45.30+(j+.5)*1.42/5
+     const tops=solids.filter(m=>Math.abs(m[12]-x)<m[0]/2&&Math.abs(m[14]-z)<m[10]/2&&Math.abs(m[13]+m[5]/2-3.7)<.001)
+     if(tops.length!==1||Math.abs(tops[0][5]-.018)>.001||!solid(x,3.42,z))errors.push(['landing tile overlap or missing soffit',x,z,tops.length])
+    }
+    // 100416 115–119 s. Two recessed panes, stand, tap and dispenser.
+    for(const side of [-1,1]){
+     const x=westShift-53.25+side*.252
+     if(!solid(x,6.14,36.555+side*.024)||solid(x,6.14,36.49)||solid(x,6.14,36.64)||
+        !solid(x,5.60,36.44))errors.push(['high window reveal',side])
+    }
+    for(const [local,y,z] of [[-52.66,4.55,33.985],[-52.51,5.12,35.16],[-52.72,4.45,35.16],[-52.94,3.9,35.81]]){
+     if(!solid(westShift+local,y,z))errors.push(['wash bay',local,y,z])
+    }
+    // 100416 99.24 s. Check the assembled opening at three depths.
+    for(let col=0;col<3;col++)for(let row=0;row<14;row++){
+     const x=westShift-57.70+(col+.5)*.2,h=3.81+(row+.5)*.2
+     if([46.67,46.72,46.77].some(z=>solid(x,h,z))||
+        !solid(x-.1,h,46.72)||!solid(x,h-.1,46.72))errors.push(['narrow grille',col,row])
+    }
+    // Common fire-cabinet wall and paired WC openings, after all cuts.
+    const wcX=westShift-63.275
+    for(const h of [3.7,7.4,11.1]){
+     for(const dx of [0,-1.11])if(solid(wcX+dx,h+.45,39.575))errors.push(['blocked WC reveal',h,dx])
+     if(!solid(wcX-.58,h+1.2,39.575)||!solid(wcX,h+1.47,39.65)||
+        solid(wcX-.68,h+1.25,40.25))errors.push(['WC return or jamb',h])
+    }
+    // 100416 85.55. The old solid backing must not cut off the
+    // rail. Keep the stepped cubicle separate from the dark door.
+    for(let i=0;i<=22;i++){
+     const u=-60.58-.05*i
+     if(solid(u,4.32,39.93)||!solid(u,3.72,39.93))errors.push(['side recess',u])
+    }
+    if(!solid(-61.60,4.2,39.74)||!solid(-62.32,4.38,39.995)||
+       !solid(wcX-1.11,3.84,38.765)||solid(wcX-1.11,3.84,39.185)||!solid(wcX-1.11,4.9,38.585))
+     errors.push(['fixture or raised bay'])
+    if(tourMove(1,wcX,40.01,wcX,39.96)!==false||solid(-55.98,4.58,36.51)||
+       solid(-55.98,5.49,36.51))errors.push(['louvre return'])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
@@ -660,6 +735,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 100416 02:14–23. One purple parapet, a supported pier and a clear turn.
    for(const y of [3.94,4.47,5.39,6.15]){
     if(!solid(-47.96,y,32.44))errors.push(['missing turn pier',y])
+    if(solid(-47.96,y,32.63))errors.push(["turn pier protrudes into corridor",y])
     if(solid(-49.1,y,32.04))errors.push(['duplicate gallery guard',y])
    }
    for(const [u,v,du,dv] of [[-50.4,31.47,0,-.05],[-47.13,31.55,.05,0],[-48.45,26,-.05,0],[-47.13,23,.05,0]]){
@@ -671,16 +747,44 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 100416 01:56. Looking south, the east leaf opens into the room.
    for(const y of [4.15,5.2]){
-    if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
+    if(!solid(westShift-56.178,y,36.54)||!solid(westShift-54.53,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // 140832 12–16. The last boards used to be clipped at x=-49.99.
+   const timberStart=westShift-55.8
+   for(let i=0;i<26;i++){
+    const u=timberStart+(-49.16-timberStart)*(i+.5)/26
+    if(!solid(u,3.696,31.52)||!solid(u,3.696,31.95))errors.push(['timber transition',i])
+   }
+   if(solid(westShift-55.96,4.57,31.97))errors.push(['extra purple return'])
    // 140600 233–255. Verify the three cupboard bays, the short
    // cheek and the collision stop after all room and gallery cuts.
-   for(const z of [32.74-.832,32.74,32.74+.832]){
-    for(let j=0;j<9;j++)if(!solid(westShift-59.048,3.855+j*.202,z))errors.push(['wood face',z,j])
+   for(const z of [32.9475-.873667,32.9475,32.9475+.873667]){
+    for(let j=0;j<9;j++)if(!solid(westShift-59.408,3.86+j*.211,z))errors.push(['wood face',z,j])
    }
    for(let i=0;i<10;i++){
-    if(!solid(westShift-59.01+i*.042,4.58,31.94))errors.push(['cheek gap',i])
+    if(!solid(westShift-59.36+i*.078,4.93,31.615))errors.push(['cheek gap',i])
+   }
+   // 121318 179–181. The purple notice must exist and remain visible
+   // past the short return. Ray vs assembled axis-aligned solids.
+   if(points[0][0]===-53.36&&points.at(-1)[1]===42.52){
+    if(!solid(westShift-58.61,4.838,27.009))errors.push(['missing notice'])
+    for(const [cx,cz] of [[-53.42,38.05],[-53.45,37.84],[-53.45,37.66]]){
+     for(const dx of [-.24,0,.24]){
+      const dir=[westShift-58.61+dx-cx,4.838-5.35,27.05-cz]
+      const obstruction=solids.find(m=>{
+       let lo=0,hi=1
+       for(let i=0;i<3;i++){
+        const delta=m[12+i]-[cx,5.35,cz][i],half=m[i*5]/2
+        const a=(delta-half)/dir[i],b=(delta+half)/dir[i]
+        lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+        if(lo>=hi)return false
+       }
+       return true
+      })
+      if(obstruction)errors.push(['notice obscured',cz,dx,...obstruction.slice(12,15)])
+     }
+    }
    }
    // Check both sides of the measured pier in the assembled lobby.
    for(const y of [4.08,5.01,6.11]){
@@ -696,41 +800,74 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(const dx of [.05,.5,.99])if(!solid(westShift-57.28+dx,y,36.57))errors.push(['door flank',y,dx])
    }
    // Test the assembled room after all crop passes, not only westStair.
-   const door=westShift-55.28
+   const door=westShift-55.37
    const roomBoxes=solids.filter(m=>Math.abs(m[12]-door)<m[0]/2+1&&Math.abs(m[14]-37.5)<m[10]/2+2.5)
    const roomHit=(x,y,z)=>roomBoxes.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
-   for(const [dx,y,z] of [[-.38,4.6,38.24],[.47,4.84,39.69],[.47,6.01,39.90]]){
+   for(const [dx,y,z] of [[-.29,4.6,38.24],[.56,4.84,39.69],[.56,6.01,39.90]]){
     if(!solid(door+dx,y,z))errors.push(['lost office interior',dx,y,z])
    }
-   for(const dx of [.26,.44,.60])for(let i=0;i<=60;i++){
+   for(const dx of [.23,.39,.53])for(let i=0;i<=60;i++){
     const u=door+dx,v=35.9+i*.05
     if(!roomHit(u,3.69,v)||[3.98,4.44,4.73,5.2].some(y=>roomHit(u,y,v)))errors.push(['room path',u,v])
    }
    // 121318 174–182. Check the assembled scene after the arcade
    // trim, not just the uncut wall in the stair builder.
    for(const y of [4.03,4.83,5.71,6.35]){
-    for(const u of [-56.49,-55.35,-54.28]){
-     if(!solid(u,y,36.43)||tourMove(1,u,36.76,u,36.72)!==false)errors.push(['switch return',u,y])
-     if(solid(u,y,37.12))errors.push(['blocked turn around switch',u,y])
+    for(const u of [-59.13,-57.92,-56.85]){
+     if(!solid(u,y,39.575)||tourMove(1,u,39.99,u,39.95)!==false)errors.push(['switch return',u,y])
+     // The lintel above the sign return starts at 2.50 m clearance.
+     const lintel=u===-56.85&&y>=6.2
+     if(!!solid(u,y,40.265)!==lintel)errors.push(['switch turn clearance',u,y])
     }
-    if(!solid(-54.25,y,36.12)||solid(-53.36,y,36.43))errors.push(['cabinet reveal',y])
+    if(!solid(-56.82,y,39.265)||solid(-53.36,y,39.575))errors.push(['cabinet reveal',y])
    }
-   if(!solid(-54.6226,4.81,36.519))errors.push(['switch plate'])
+   if(!solid(-57.1926,4.81,39.663))errors.push(['switch plate'])
    // Check the finished sill on both sides of the former crop.
    for(let j=0;j<16;j++){
     const u=-54.12+j*.1
     for(const z of [36.374,36.435,36.496])if(!solid(u,3.703,z))errors.push(['short sill',u,z])
     if(!solid(u,3.69,36.31)||!solid(u,3.69,36.55))errors.push(['unsupported sill',u])
    }
-   for(const z of [35.13,35.46])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
-   if(!solid(-53.95,4.71,34.46))errors.push(['missing fire box'])
-   for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
+   for(const z of [38.915,39.245])if(!solid(-56.713,5.45,z))errors.push(['missing cabinet',z])
+   if(!solid(-56.59,4.71,38.415))errors.push(['missing fire box'])
+   for(const [u,v,du,dv] of [[-60.14,40.26,-.05,0],[-59.81,40.00,0,-.05],[-59.81,40.42,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
+   }
+   // 100416 82–89 s. Both routes share the landing. The old door line
+   // and the perpendicular cheek must both be clear after relocation.
+   if(!solid(-58,4.7,39.61)||tourMove(1,-58,39.68,-58,39.64)!==false)
+    errors.push(['obsolete landing line'])
+   const baySolids=solids.filter(m=>m[12]+m[0]/2>=-60.05&&m[12]-m[0]/2<=-55.35&&
+    m[14]+m[10]/2>=40.09&&m[14]-m[10]/2<=40.41&&m[13]+m[5]/2>=3.69&&m[13]-m[5]/2<=5.35)
+   const bayHit=(x,y,z)=>baySolids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const v of [40.09,40.26,40.41])for(const dir of [-1,1]){
+    for(let j=1;j<=94;j++){
+     const u=(dir>0?-60.05:-55.35)+dir*j*.05
+     if(tourMove(1,u-dir*.05,v,u,v)!==1||tourHeight(1,u,v)!==3.7||
+        !bayHit(u,3.69,v)||bayHit(u,3.78,v)||bayHit(u,4.55,v)||bayHit(u,5.35,v)){
+      errors.push(['landing crossing',u,v,dir])
+      break
+     }
+    }
+   }
+   // 170957 25.5. Walk across the line previously blocked by the
+   // sign cheek and look past its corner to the handrail anchor.
+   for(let i=1;i<=50;i++){
+    const x=-55.5-i*.05
+    if(tourMove(1,x+.05,40.5,x,40.5)!==1||tourHeight(1,x,40.5)!==3.7||
+       solid(x,4.45,40.5))errors.push(['shortened landing return',x])
+   }
+   for(let i=1;i<32;i++){
+    const t=i/32
+    if(solid(-55.89-3.19*t,5.35-.74*t,40.14+1.05*t))errors.push(['obscured rail anchor',i])
    }
    // 170957 20.65–23.3. Sign wall, short rail and the opening
    // toward the toilet must all coexist after the arcade cut.
-   if(!solid(-56.71,5.12,41.57)||!solid(-56.587,4.76,41.57))errors.push(['sign wall'])
-   if(solid(-56.71,5.12,39.64)||solid(-56.71,5.12,42.1)||!solid(-56.71,4.34,41.765))errors.push(['rail return'])
+   if(!solid(-57.09,5.12,41.57)||!solid(-56.967,4.76,41.57))errors.push(['sign wall'])
+   const cheek=scene.getObjectByName('west-return-upstand')
+   const across=(y,z)=>cheek&&new T.Raycaster(new T.Vector3(-58,y,z),new T.Vector3(1,0,0),0,1.15).intersectObject(cheek).length
+   if(solid(-57.09,5.12,40.04)||solid(-57.09,5.12,42.1)||!across(4.34,41.765)||
+      !across(3.72,43.32)||across(4.84,42.1)||across(3.72,43.62))errors.push(['solid return profile'])
    if(!solid(-55.5,7.14,40.4))errors.push(['return ceiling'])
    for(const u of [-56.05,-55.35,-54.31]){
     for(let v=39.64;v<42.21;v+=.1){
@@ -830,12 +967,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  routes.push([1,[[-50.14,33.26],[-50.14,38.86],[-50.14,33.26],[-52.61,33.26],[-52.61,30.43]]])
  routes.push([1,yellowTurn],[1,[...yellowTurn].reverse()])
+ // 140600 #257–262. Circle the south face of the pier before
+ // returning from the open office leaf. The line at z=35.1 clips it.
+ const officeTurn=[[-53.36,44.02],[-53.36,35.43],[-50.14,35.43],[-50.14,36.87],
+  [-50.14,35.43],[-53.36,35.43],[-53.36,44.02]]
+ routes.push([1,officeTurn],[1,cleaningTurn])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
-  if(i===7)assert.equal(t.max,0)
+  if(i===7||i>=logs.length-2)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

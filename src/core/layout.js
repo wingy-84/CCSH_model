@@ -1,3 +1,4 @@
+import {westSurvey} from '../core/west-survey.js'
 import {westEdge} from './oblique.js'
 import campus from '../../data/campus.json'
 import buildings from '../../data/buildings/roofs.json'
@@ -11,12 +12,13 @@ export function buildLayout(){
  const wings=wingPlan(buildings,campus)
  // Align the low passage on the court-facing edge of Yanxiang.
  // Keep the stairs in local coordinates, including their cut-outs and collision.
- const westShift=wings.west.bay
+ const westShift=westSurvey.jamb+53.94
  const placeWest=([a,b,...rest])=>[a+westShift,b+westShift,...rest]
  const roofs=buildings.map(record=>{
   const {name,boundsPx,floors}=record
   const [l,t,r,b]=boundsPx
   const west=name==='雁翔樓'||name==='忠孝樓·西棟'
+  if(name==='雁翔樓')return [name,westEdge(record),t,originX+westSurvey.jamb/scale,originZ+westSurvey.courtEnd/scale,floors,l]
   return [name,west?westEdge(record):l,t,r,b,floors,l]
  })
  const cream=0xe7d9bb,white=0xf6f0df,red=0xa85943,glass=0x456674,solar=0x273746

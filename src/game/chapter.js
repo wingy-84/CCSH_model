@@ -6,6 +6,13 @@ export const chapterPoints=(westShift=referenceWestShift)=>({
  archive:{deck:2,x:westShift-58.2,z:42.52,radius:2.8}
 })
 
+export function chapterObstacle(deck,x,z,westShift=referenceWestShift,clearance=.28){
+ const point=chapterPoints(westShift).archive
+ const dx=Math.max(0,Math.abs(x-(point.x+.95))-.42)
+ const dz=Math.max(0,Math.abs(z-(point.z+.16))-.20)
+ return deck===point.deck&&dx*dx+dz*dz<clearance*clearance
+}
+
 export const initialChapterState=()=>({started:false,hasPhoto:false,hasClue:false,finished:false,attempts:0,hints:0})
 
 export function chapterLocation(deck,x,z,westShift=referenceWestShift){
@@ -133,5 +140,5 @@ export function createChapter(scene,westShift=referenceWestShift){
  }
  render()
  card.classList.remove('open')
- return {update}
+ return {update,blocks:(deck,x,z)=>chapterObstacle(deck,x,z,westShift)}
 }

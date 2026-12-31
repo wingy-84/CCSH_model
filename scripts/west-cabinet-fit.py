@@ -5,6 +5,7 @@ Manual observations from 140600, frames 233, 235, 236, 238 and 239 at
 Pier reference is the second joint. The cabinet reference is the cap.
 All camera poses are nuisance parameters for the source images only.
 """
+import argparse
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
@@ -17,10 +18,10 @@ OBSERVATIONS = [
 [[99,277],[213,285],[105,155],[221,161],[257,246],[462,261],[265,90],[482,106]]]
 
 
-def residual(params, focal, height):
+def residual(params, focal, height, width=None):
     # Horizontal coordinate increases northward, depth increases westward.
     lateral, depth = params[:2]
-    half = height * 2 / 3
+    half = height * 2 / 3 if width is None else width / 2
     left, right = lateral-half, lateral+half
     world = np.array([
         [-.45,0,0], [.45,0,0], [-.45,1.2,0], [.45,1.2,0],
@@ -38,11 +39,14 @@ def residual(params, focal, height):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--width", type=float, help="fixed cabinet width in metres")
+    width = parser.parse_args().width
     start = [1.03,3.73] + [1.3,1.6,-5,0,-.25,0]*len(OBSERVATIONS)
     print("height_m source_focal_px north_m west_m image_rms_px")
     for height in [1.70,1.89,2.05]:
         for focal in [425,500,575,650]:
-            fit = least_squares(residual, start, args=(focal, height))
+            fit = least_squares(residual, start, args=(focal, height, width))
             if not fit.success:
                 raise RuntimeError(fit.message)
             pixels = fit.fun.reshape(-1,19)[:, :16]

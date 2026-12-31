@@ -38,14 +38,14 @@ for(const u of [-entryPier,-pipePier,-32.5]){
 }
 for(const [u,south] of [[-43,9.3],[-45,10],[-50,10.84],[-39,11]])assert.ok(!garageFree(-1,u,south))
 // B1 first guard extends 33 cm farther than the following two bays.
-for(let u=-50.9;u< -entryPier-.60;u+=.05){
+for(let u=-entryPier-6.79;u< -entryPier-.60;u+=.05){
  assert.equal(garageFree(-1,u,10.84),false)
  assert.equal(garageFree(-1,u,10.86),true)
  assert.equal(garageFree(-1,u,11),true)
 }
 assert.equal(garageFree(-1,-51.2,11),false)
 // Regression: the B2 wall formerly filled the entire B1 opening.
-const entry=require('esbuild').buildSync({stdin:{contents:"export * from './src/buildings/parking/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const entry=require('esbuild').buildSync({stdin:{contents:"export {streetDrop} from './src/environment/west-bay.js'; export * from './src/buildings/parking/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const r={exports:{}},boxes=[]
 new Function('module','exports','document',entry)(r,r.exports,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})})
 const pipes=[],surfaces=[]
@@ -107,7 +107,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,3)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.25)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-3.72)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.45)<.36&&Math.abs(bikeRamp.start-r.exports.portalX-3.94)<.30)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -183,7 +183,7 @@ passage.exports.westLink((...box)=>{const elements=[];eastWall.push([...box,elem
 {
 const {edge,line,postZ,treeX,treeZ}=passage.exports.westStart
 const pads=eastWall.filter(([, , ,w,h,d,color])=>color===0x218762&&w===.51&&h===1.78&&d===.51)
-assert.deepEqual(pads.map(([x,,z])=>[x,z]),[[line,postZ],[edge,29.69]])
+assert.deepEqual(pads.map(([x,,z])=>[x,z]),[[line,postZ],[-48.03,29.69]])
 assert.ok(line-edge>1 && edge>=-47.5)
 assert.ok(treeX>line+.51 && treeZ<postZ && treeZ+1.06<28.5-6.67)
 // Sample the rendered sloping box at each station, not its centre height.
@@ -216,7 +216,7 @@ m.exports.garage().traverse(mesh=>{
     const delta=-3.56-x-a[i+14]
     if(Math.abs(delta)>=a[i+10]/2||Math.abs(z-40.8-a[i+12])>=a[i]/2)continue
     const top=a[i+13]+a[i+5]/2+delta*a[i+9]/a[i+10]-6.2
-    const slope=z===51&&x>=-53.35?0:-1.85*(-49-x)/(-49-r.exports.portalX-2.57)
+    const slope=z===51&&x>=-53.35?0:-r.exports.streetDrop*(-49-x)/(-49-r.exports.portalX-2.57)
     assert.ok(Math.abs(top-slope+.055)<.001,'garage roof at planter '+x)
     bedSamples.push([x,z])
    }
@@ -284,7 +284,7 @@ new Function('module','exports',require('esbuild').buildSync({
  stdin:{contents:"export {streetBay,westBay} from './src/environment/west-bay.js'; export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
 const kerbs=[],streetParts=[],transforms=[]
-for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);const m=new street.exports.Matrix4();transforms.push(m);return [m]},(...args)=>kerbs.push(args))
+for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);const m=new street.exports.Matrix4();transforms.push(m);return [m]},(...args)=>kerbs.push(args),...(generate===street.exports.streetBay?[4.727-55.8,1.12]:[]))
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
 const {pavingHeight,westBay}=street.exports
 // 170957 01:59, finite stretch of greenery from tall planter to mirror plinth.

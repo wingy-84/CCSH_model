@@ -329,7 +329,7 @@ const gridLanding=[1,[-53.36,33.26],[-53.36,37.12,'hall',1.57,-.12],
  [-57.68,39.64,'wc',0,-.09],[-57.68,39.64,'back',-1.57,-.15]]
 const commonLanding=[0,[-52.49,44.57],[-58,44.57,'turn1',0,.09],[-57.76,42.74,'climb',-.06,-.27],
  [-57.72,41.35,'last',-.09,-.26],[-57.72,40.9,'arrive',-.12,-.26],
- [-58,38.94],[-59.38,38.94,'vest',1.57,-.56],[-58,38.94],[-58,39.64],
+ [-58,39.88],[-59.38,39.88,'vest',1.57,-.56],[-58,39.88],[-58,39.64],
  [-57.66,39.64,'hall2',-2.05,-.11],[-55.35,39.64,'open',-2.62,-.14],
  [-55.35,41.24,'rake',-2.25,.48],[-52.94,41.24,'guard',2.85,-.14],
  [-52.94,44.52],[-55,44.52,'stairs',1.57,.18],[-58.30,44.52],[-58.30,42.52],
@@ -379,7 +379,7 @@ const northLobby=[1,[-53.36,44.02],[-53.46,42.18,'cornerView',-.21,-.45],
 const lobbyReturn=[1,[-53.36,33.26],[-53.36,35.36,'through',-2.76,-.21],
  [-52.77,35.52,'apronView',-2.55,-.18],[-51.6,35.33],[-51.6,34.42,'reveal',-2.92,-.13],
  [-50.64,34.14,'pair',3.14,-.12],[-50.14,35.10,'doorway',3.14,-.17],
- [-50.14,36.87,'insideDesk',3.14,-.15],[-50.14,35.1],[-53.36,35.1],
+ [-50.14,36.87,'insideDesk',3.14,-.15],[-50.14,35.43],[-53.36,35.43],
  [-53.36,37.54,'turnIn',3.08,-.17],[-53.36,39.5],[-53.36,44.52]]
 const pierSurvey=[1,[-48.5,32.92,'approachPier',1.41,-.27],[-48.94,32.91,'eastPier',1.43,-.31],
  [-49.39,32.89,'bottlePier',1.45,-.31],[-53.36,33.26],[-53.36,35.33],[-53.42,39.3],
@@ -390,7 +390,162 @@ const cabinetWalk=[1,[-48.5,32.92,'farCab',1.41,-.27],[-49.2,32.9,'nearCab',1.43
  [-50.5,32.91,'postCab',1.44,-.31],[-51.55,32.94,'passCab',1.46,-.30],
  [-52.73,32.98,'cheekCab',.79,-.38],[-53.34,33.10,'frontCab',1.04,-.42],
  [-53.34,33.10,'returnCab',2.30,-.30],[-53.36,35.33],[-53.36,37.12]]
-const frames=process.argv.includes('--cabinet-walk')?[cabinetWalk]:process.argv.includes('--pier-survey')?[pierSurvey]:process.argv.includes('--lobby-return')?[lobbyReturn]:process.argv.includes('--north-lobby')?[northLobby]:process.argv.includes('--exit-turn')?[exitTurn]:process.argv.includes('--descending')?[descending]:process.argv.includes('--cross-soffit')?[crossSoffit]:process.argv.includes('--well-side')?[wellSide,wellStreet]:process.argv.includes('--side-flight')?[sideFlight]:process.argv.includes('--rail-turn')?[railTurn]:process.argv.includes('--wall-turn')?[wallTurn]:process.argv.includes('--common-landing')?[commonLanding]:process.argv.includes('--grid-upper')?[gridUpper]:process.argv.includes('--grid-landing')?[gridLanding]:process.argv.includes('--inner-guard')?[innerGuard]:process.argv.includes('--first-guard')?[firstGuard]:process.argv.includes('--ramp-check')?rampCheck:process.argv.includes('--well-threshold')?[wellThreshold]:process.argv.includes('--threshold-walk')?[thresholdWalk]:process.argv.includes('--transom-walk')?[transomWalk]:process.argv.includes('--parallax-walk')?[parallaxWalk]:process.argv.includes('--corner-walk')?[cornerWalk]:process.argv.includes('--turn-walk')?[turnWalk]:process.argv.includes('--mirror-turn')?mirrorTurn:process.argv.includes('--planter-walk')?[planterWalk]:process.argv.includes('--grade-walk')?[[0,[turnX,52.44],...sample(reverseKeys,'path').slice(0,29)],[0,...sample(streetKeys,'return')]]:process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+const cheekWalk=[1,[-53.36,36.44],[-53.44,35.49,'wallLeft',.04,-.28],
+ [-53.38,35.23,'wallRight',-.13,-.29],[-53.45,34.45,'sideWall',.06,-.28],
+ [-53.34,33.22,'noticeWall',.80,-.40],[-53.34,33.22,'endWall',1.16,-.40],
+ [-53.34,33.22,'woodWall',1.67,-.29],[-52.73,33.22],[-52.73,31.15],
+ [-52.73,30.24,'landingWall',2.24,-.06],[-52.73,33.22],[-48.50,33.22]]
+// 140832 frames 10–20. Pivot from the gallery to the short descent.
+const woodTurn=[1,[-53.36,36.44],[-53.36,33.65],[-51.97,33.65,'wideTimber',-.77,-.29],
+ [-52.03,33.55,'acrossTimber',-.41,-.30],[-52.15,33.36,'edgeTimber',-.25,-.30],
+ [-52.32,33.11,'towardTimber',-.15,-.31],[-52.42,32.77,'nearTimber',-.07,-.34],
+ [-52.50,32.39,'topTimber',0,-.35],[-52.67,30.0],[-55.3,30],[-52.67,30],
+ [-52.67,33.36],[-53.36,33.36],[-53.36,36.44]]
+// 121318. Camera positions near the threshold fitted in west-pier-fit.py.
+// Eye height and projection stay at the normal walk settings.
+const jambWalk=[1,[-53.36,44.02],[-53.44,39.84,'hall173',-.20,-.47],
+ [-53.46,38.91,'hall176',-.08,-.42],[-53.42,38.05,'hall179',.10,-.37],
+ [-53.45,37.84,'hall180',.04,-.36],[-53.45,37.66,'hall181',-.035,-.33],
+ [-53.35,37.14,'hall183',-.32,-.28],[-53.12,36.33,'hall186',-.84,-.24],
+ [-53.03,35.68,'hall191',-1.32,-.27],[-53.36,35.39],[-53.36,44.02]]
+// 140832 18–51. Turn into the corridor and look back across the landing.
+const noticeTurn=[1,[-52.50,32.39,'t20',0,-.35],[-52.50,30.10,'t23',-.09,-.45],
+ [-52.08,29.55,'t26',-.35,-.36],[-51.48,29.10,'t29',-.71,-.36],
+ [-50.65,28.91,'t33',-1.12,-.30],[-50.46,28.20,'t37',-.16,-.15],
+ [-50.45,26.67,'t42',.24,-.16],[-50.45,25.89,'t47',.96,-.20],
+ [-50.45,26.50],[-50.58,27.76,'t49',1.88,-.28],[-50.88,28.22,'t51',1.66,-.20],
+ [-52.50,29.80],[-52.50,33.26]]
+const tileClimb=[1,[-50.45,25.89],[-50.45,26.67],[-50.58,27.76,'turn49',1.88,-.28],
+ [-50.88,28.22,'turn51',1.66,-.20],[-51.46,28.63,'turn53',1.59,-.21],
+ [-51.8,28.90,'turn54',1.57,-.23],[-52.48,29.28,'turn56',1.56,-.27],
+ [-53.32,29.72,'turn58',1.54,-.24],[-54.27,29.98,'turn60',1.55,-.19],
+ [-55.12,30,'turn62',1.56,-.15],[-56.26,30,'turn65',1.56,-.21],
+ [-57.58,30,'turn68',1.56,-.28],[-58.65,30],[-58.65,28],[-54.35,28]]
+// 121318 160–162. Source poses relative to the last handrail post.
+// Keep both builds on one continuous route at the normal eye height.
+const footWalk=[2,...descending.slice(1,7).map(([x,z])=>[x,z]),
+ [-58,44.5],[-57.15,44.65],[-56.52,44.68,'post160',-1.63,-.70],
+ [-56.23,44.80,'post161',-1.47,-.65],[-55.92,44.81,'post162',-1.34,-.56],
+ [-55.65,44.79,'post163',-1.25,-.52],[-54.80,44.61,'post167',-.94,-.55],
+ [-53.36,44.52],...jambWalk.slice(2,6)]
+// 100416. Hold the view along the wall normal through the side opening.
+const wallPass=[1,[-58,39.64],[-56.05,39.64,'fromVest',-Math.PI/2,-.10],
+ [-56.05,39.92,'early',-Math.PI/2,-.10],[-56.05,40.18,'middle',-Math.PI/2,-.10],
+ [-56.05,40.63,'late',-Math.PI/2,-.10],[-56.05,40.63,'pan',-1.87,-.10],
+ [-56.05,40.63,'side',-2.07,-.10],[-56.05,39.64],[-58,39.64]]
+// 100416 98.16 s: start abreast of the first light and walk south.
+// Same world coordinates for both models. Retain the late control view.
+const wallProfile=[1,[-58,39.64],[-55.76,39.64],[-55.76,38.10,'square',-Math.PI/2,-.14],
+ [-55.76,38.55,'corner98',-Math.PI/2,-.14],[-55.76,39.20,'pan98',-1.89,-.14],
+ [-55.76,39.64,'return99',-2.15,-.14],[-56.05,40.63,'control',-1.57,-.10],
+ [-56.05,39.64],[-58,39.64]]
+// 100416 114–120 s: turn from the short stair toward the paired leaves.
+const sinkWalk=[1,[-53.36,44.02],[-53.36,35.43],[-51.15,35.43],
+ [-51.15,33.32,'east115',-1.71,-.16],[-50.84,33.30,'sink115',-2.06,-.21],
+ [-50.56,33.08,'leaf116',-2.89,-.10],[-50.45,33.06,'upper117',-2.98,.18],
+ [-50.44,33.12,'mirror119',-2.31,.19],[-50.38,33.25,'hall120',-1.72,.04],
+ [-50.14,35.43],[-50.14,36.87],[-50.14,35.43],[-53.36,35.43],[-53.36,44.02]]
+const galleryWalk=[1,[-53.36,44.02],[-53.36,35.43],[-51.15,35.43],[-51.15,33.32],
+ [-50.12,33.01,'hall',-2.29,.19],[-50.12,32.88,'east',-2.22,-.02],
+ [-50.12,32.87,'turn',-1.82,.01],[-50.52,33.26],[-50.52,31.64],[-47.79,31.64]]
+const windowWalk=[1,[-53.36,44.02],[-53.36,35.43],[-51.15,35.43],[-51.15,33.32],
+ [-49.97,34.50,'leaf',-2.75,-.31],[-50.04,34.11,'upper',-3.05,.25],
+ [-50.29,34.04,'window',-2.77,.33],[-50.29,34.04,'mirror',-2.24,.31],
+ [-50.14,35.43],[-50.14,38.04],[-50.14,35.43],[-53.36,35.43],[-53.36,44.02]]
+// Register the wall foot in 160–162. Same approach and intrinsics in
+// both builds. Preserve the original footWalk as an independent control.
+const approach385=footWalk.slice(0,-5).map(pt=>{
+ if(!Array.isArray(pt)||!pt[2])return pt
+ const [x,z,name,yaw,pitch]=pt
+ const angle={post160:.16,post161:.19,post162:.22,post163:.24,post167:.32}[name]
+ return [x,z,name,yaw+angle,pitch-(name==='post160'?.11:name==='post161'?.055:0)]
+})
+const signWalk=[...approach385,[-53.36,44.52],[-53.36,40.16],
+ [-54.49,40.16,'exit173',-.625,-.546],[-53.93,39.635,'exit176',-.04,-.491],...jambWalk.slice(3,7)]
+const topRise=[0,[-52.49,44.57],[-58,44.57],[-57.86,43.59,'climb79',0,-.18],
+ [-57.83,43.20,'climb80',0,-.28],[-57.78,42.55,'climb81',0,-.30],[-57.65,40.72,'slats',-.04,-.60],[-58,39.90],
+ [-55.35,39.90,'cross24',1.84,-.28],[-55.89,40.14,'cross25',1.95,-.38],
+ [-56.48,40.16,'cross26',2.16,-.52],[-57.21,40.16],[-57.55,40.76,'cross27',2.69,-.77],
+ [-58,44.57],[-52.49,44.57]]
+const screenWalk=[0,[-52.49,44.57],[-56.85,44.57,'marker69',1.59,.10],[-57.72,44.57,'marker71',1.57,.40],
+ [-58,44.57],[-58,43.59,'rail74',.35,.20],[-58,39.90],...topRise.slice(-6,-2),
+ [-58,41.6,'reverse28',3.1,.09],[-58,42.7,'reverse29',3.1,-.1],[-58,44.57],[-52.49,44.57]]
+const returnWalk=[0,[-52.49,44.57],[-56.85,44.57,'rise69',1.59,-.18],[-57.72,44.57],[-58.16,44.57],
+ [-58.16,43.61,'rise79',0,-.39],[-58.16,43.23,'rise80',0,-.45],[-58.16,39.90],...topRise.slice(-6,-2),
+ [-57.72,41.16,'down2775',2.81,-.68],[-57.74,41.4,'down28',2.79,-.43],
+ [-57.77,41.58,'down285',2.75,-.13],[-57.8,41.71,'down2875',2.74,-.02],
+ [-57.84,41.91,'down2925',2.79,-.49],[-57.89,42.25,'down30',2.91,-.87],
+ [-57.93,42.54,'down3035',3.07,-.75],[-58.16,44.57],[-52.49,44.57]]
+// Independent high-window fit. Keep the original matched route intact
+// so that a fit against one feature cannot mask changes elsewhere.
+const windowFit=[...returnWalk.slice(0,8),[-55.35,39.90],[-57.8,40.22],[-58.82,41.25],
+ [-58.82,42.35,'down28',2.896,-.463],[-58.82,42.5,'down285',2.982,-.029],
+ [-58.82,42.55,'down2875',3.016,.01],[-58.82,42.81,'down2925',3.075,-.395],
+ [-58.16,44.57],[-52.49,44.57]]
+const rakeWalk=[0,[-52.49,44.57],[-58.08,44.57],[-58.08,44.34,'foot76',-.16,-.59],
+ [-58.06,43.86,'step78',-.05,-.46],[-58.03,43.54,'post79',-.09,-.22],
+ [-58.06,43.28,'post795',-.11,-.24],[-58.09,42.99,'post80',-.12,-.30],
+ [-58.12,42.50,'end81',-.09,-.29],[-58.16,39.90],...topRise.slice(-6,-2),
+ [-57.72,41.16,'down2775',2.81,-.68],[-57.8,41.71],[-57.93,42.54,'down3035',3.07,-.75],
+ [-58.16,44.57],[-52.49,44.57]]
+const jambPair=[...rakeWalk.slice(0,8),[-58.02,41.78,'lip82',-.025,-.41],
+ [-58.02,40.82,'front83',0,-.36],[-58.09,40.38,'turn84',.33,-.37],
+ [-58.29,40.21,'pair8447',.62,-.41],[-58.52,40.13,'side8485',.98,-.37],
+ [-58.84,40.02,'open85',1.35,-.25],[-59.13,39.92,'header86',1.57,.41],
+ [-59.29,39.86,'floor8865',1.5,-.88],[-59.95,39.86],[-58,39.86],[-58,44.57],[-52.49,44.57]]
+const depthWalk=[...rakeWalk.slice(0,9),[-58.02,41.78,'lip82',-.025,-.41],
+ [-58.02,40.82,'front83',0,-.36],[-58.09,40.38,'turn84',.33,-.37],
+ [-58.29,40.21,'pair8447',.62,-.41],[-58,40.34],[-55.35,40.34,'cross24',1.84,-.28],
+ ...topRise.slice(-5,-2),[-58,41.6],[-58,44.57],[-52.49,44.57]]
+const sideBay392=[...depthWalk.slice(0,13),[-58.52,40.30,'side8485',.98,-.37],
+ [-58.84,40.28,'open8555',1.35,-.25],[-59.13,40.27,'header86',1.57,.41],
+ [-59.29,40.26,'floor8865',1.5,-.88],[-59.95,40.26],[-58,40.26],
+ [-55.35,40.26],[-55.92,40.26,'cross2495',1.61,-.25],[-56.46,40.26,'cross2563',1.77,-.37],
+ [-58,40.26],[-58,44.57],[-52.49,44.57]]
+const bothLandings=[2,[-53.36,36.98,'entry125',3.12,-.12],[-53.36,39.1,'approach130',3.12,-.27],[-53.36,40.68,'approach133',2.92,-.26],
+ ...descending.slice(1).map(([x,z])=>[x,z]),[-53.36,44.1,'shot',0,-.08],[-53.36,42.6,'post167',-.45,-.38],[-53.36,40.16],[-54.49,40.16,'post173',-.625,-.546],[-53.93,39.635,'post176',-.04,-.491],[-53.36,37.12],[-53.36,33.26]]
+const upperStrip=[2,[-53.36,33.26],[-53.36,36.98],[-52.84,40.15,'near125',2.76,-.489],
+ [-52.96,41.36,'near130',2.763,-.419],[-53.22,41.98,'near133',2.457,-.519],
+ [-53.22,46.30],[-53.22,42.52],
+ ...descending.slice(1).map(([x,z])=>[x,z]),[-53.36,33.26]]
+// Face the fire cabinet, pass the corner and turn back to the WC.
+const westCorners=[1,2,3].map(k=>[k,[-53.36,33.13],...(k===2?[[-52.94,33.13,'approach',1.69,-.17],[-53.36,33.13,'reveal',2.16,-.12],[-53.36,34.06,'parapet',2.61,-.15],[-53.36,35.41,'pipe',.92,-.14],[-53.36,36.68,'fire2',.54,-.12],[-53.36,40.24]]:[[-53.36,37.8],[-55.35,38.48,'fire'+k,1.87,-.12]]),
+ [-55.35,40.12,'turn'+k,1.04,-.17],[-55.35,40.31,'wc'+k,1.15,-.14],
+ [-58.48,40.40,'door'+k,.04,-.10],[-59.79,40.32,'left'+k,-.92,-.18],
+ [-55.35,40.25],...(k===2?[[-53.36,40.25]]:[[-55.35,38.48]]),[-53.36,37.8],[-53.36,33.13]])
+// 170957: leave the glazed passage, turn at the fire panel, approach
+// the signed cheek, look overhead, pass the WC and descend to red tiles.
+const originalApproach=[1,[-50.14,35.43,'s7',1.82,-.12],[-51.13,35.43,'s8',1.84,-.14],
+ [-51.85,35.43,'s9',1.97,-.10],[-52.74,35.43,'s10',2.12,-.12],
+ [-53.36,36.22,'s11',2.49,-.12],[-53.36,37.12,'s12',2.78,-.08],
+ [-53.36,38.64,'s13',2.68,.02],[-53.36,39.88,'s14',2.47,.04],
+ [-53.36,40.68,'s15',2.42,.08],[-53.36,40.68,'s17',2.25,.78],
+ [-53.36,40.68,'s20',2.42,.14],[-54.22,40.68,'s23',2.01,-.09],
+ [-55.35,40.34,'s24',1.84,-.28],[-55.92,40.26,'s25',1.61,-.25],
+ [-56.46,40.26,'s26',1.77,-.37],[-57.21,40.16],[-57.55,40.76,'s27',2.69,-.77],
+ [-58,41.6,'s28',3.1,-.33],[-58,42.7,'s30',3.1,-.42],[-58,44.57],[-52.49,44.57]]
+const reverseWC=[1,[-50.14,35.43],[-53.36,35.43],[-53.36,36.88,'s7',1.82,-.12],[-53.36,37.73,'s8',1.84,-.14],
+ [-53.85,38.47,'s9',1.97,-.10],[-54.74,38.47,'s10',2.12,-.12],
+ [-55.35,38.75,'s11',2.49,-.12],[-55.35,39.22,'s12',2.78,-.08],
+ [-55.35,39.96,'s13',2.68,.02],[-54.83,40.2,'s14',2.47,.04],
+ [-53.36,40.68,'s15',2.42,.08],[-53.36,40.68,'s17',2.25,.78],
+ [-53.36,40.68,'s20',2.42,.14],[-54.22,40.68,'s23',2.01,-.09],
+ [-55.35,40.34,'s24',1.84,-.28],[-55.92,40.26,'s25',1.61,-.25],
+ [-56.46,40.26,'s26',1.77,-.37],[-57.21,40.16],[-57.55,40.76,'s27',2.69,-.77],
+ [-58,41.6,'s28',3.1,-.33],[-58,42.7,'s30',3.1,-.42],[-58,44.57],[-52.49,44.57]]
+const advance=process.argv.includes('--old-gallery')?0:2.70
+const dimensionWalk=[2,[-49.94,33.26],...[[-49.94,33.26,'wide',1.57,-.31],[-51.35,33.26,'threshold',1.75,-.34],
+ [-52.32,33.26,'jamb',1.99,-.32],[-52.87,33.63,'riser',2.47,-.26],
+ [-52.99,34.15,'pass',2.87,-.28],[-53.22,35.32,'aisle',3.06,-.27],
+ [-53.22,37.6,'grille',3.08,-.29]].map(([x,z,...pose])=>[x,z+advance,...pose]),
+ [-53.26,41.08,"approach131",2.95,-.30],[-53.36,42.04,"turn134",2.41,-.46],...descending.slice(1)]
+// Fixed world stations for both builds. Do not follow changes to the geometry.
+const westCircuit=[
+ [0,[-46.1,52.44],[-46.1,51.41,'gate72',.06,-.05],[-46.1,42],[-45.89,40,'court81',-.04,-.07],[-45.62,34.6,'court86',-.03,-.16],[-45.6,30.3,'court90',.52,-.23],[-45.6,29.46,'court93',1.08,-.2],[-45.78,34.2],[-46.1,39,'back102',-3.14,-.14],[-46.1,52.44],
+ [-46.42,51.7,'bay76',1.42,-.42],[-49.65,52.44,'bay78',1.39,-.23],[-55.75,52.52,'bay82',1.29,-.22],[-62.8,52.44,'bay85',1.16,-.20],[-67.68,52.44],[-67.68,47.8],
+ ...fitWalk.slice(4,15),[-54,47.8],[-65,47.8],[-67.68,47.8],[-67.68,52.44],[-56.8,52.44,'east26',-1.35,-.10],[-49,52.44]],
+ [0,...car,[-42,42,'carAisle',1.57,-.05]],dimensionWalk]
+const frames=process.argv.includes('--west-circuit')?westCircuit:process.argv.includes('--dimensions')?[dimensionWalk]:process.argv.includes('--reverse-wc')?[process.argv.includes('--original-approach')?originalApproach:reverseWC]:process.argv.includes('--west-corners')?westCorners:process.argv.includes('--upper-strip')?[upperStrip]:process.argv.includes('--both-landings')?[bothLandings]:process.argv.includes('--side-bay')?[sideBay392]:process.argv.includes('--depth-walk')?[depthWalk]:process.argv.includes('--jamb-pair')?[jambPair]:process.argv.includes('--rake-walk')?[rakeWalk]:process.argv.includes('--window-fit')?[windowFit]:process.argv.includes('--return-walk')?[returnWalk]:process.argv.includes('--screen-walk')?[screenWalk]:process.argv.includes('--top-rise')?[topRise]:process.argv.includes('--sign-walk')?[signWalk]:process.argv.includes('--window-walk')?[windowWalk]:process.argv.includes('--gallery-walk')?[galleryWalk]:process.argv.includes('--sink-walk')?[sinkWalk]:process.argv.includes('--wall-profile')?[wallProfile]:process.argv.includes('--wall-pass')?[wallPass]:process.argv.includes('--foot-walk')?[footWalk]:process.argv.includes('--tile-climb')?[tileClimb]:process.argv.includes('--notice-turn')?[noticeTurn]:process.argv.includes('--jamb-walk')?[jambWalk]:process.argv.includes('--wood-turn')?[woodTurn]:process.argv.includes('--cheek-walk')?[cheekWalk]:process.argv.includes('--cabinet-walk')?[cabinetWalk]:process.argv.includes('--pier-survey')?[pierSurvey]:process.argv.includes('--lobby-return')?[lobbyReturn]:process.argv.includes('--north-lobby')?[northLobby]:process.argv.includes('--exit-turn')?[exitTurn]:process.argv.includes('--descending')?[descending]:process.argv.includes('--cross-soffit')?[crossSoffit]:process.argv.includes('--well-side')?[wellSide,wellStreet]:process.argv.includes('--side-flight')?[sideFlight]:process.argv.includes('--rail-turn')?[railTurn]:process.argv.includes('--wall-turn')?[wallTurn]:process.argv.includes('--common-landing')?[commonLanding]:process.argv.includes('--grid-upper')?[gridUpper]:process.argv.includes('--grid-landing')?[gridLanding]:process.argv.includes('--inner-guard')?[innerGuard]:process.argv.includes('--first-guard')?[firstGuard]:process.argv.includes('--ramp-check')?rampCheck:process.argv.includes('--well-threshold')?[wellThreshold]:process.argv.includes('--threshold-walk')?[thresholdWalk]:process.argv.includes('--transom-walk')?[transomWalk]:process.argv.includes('--parallax-walk')?[parallaxWalk]:process.argv.includes('--corner-walk')?[cornerWalk]:process.argv.includes('--turn-walk')?[turnWalk]:process.argv.includes('--mirror-turn')?mirrorTurn:process.argv.includes('--planter-walk')?[planterWalk]:process.argv.includes('--grade-walk')?[[0,[turnX,52.44],...sample(reverseKeys,'path').slice(0,29)],[0,...sample(streetKeys,'return')]]:process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')]
 ]:process.argv.includes('--street')?[
@@ -432,7 +587,15 @@ try{
   return {count,overlaps,failures}
  }
  window.shelfSection=()=>[...batches.values()].flat().map(([m,c])=>[...m.elements,c.getHexString()]).filter(m=>Math.abs(-56-m[12])<=Math.abs(m[0])/2&&Math.abs(47.8-m[14])<=Math.abs(m[10])/2&&m[13]>-1&&m[13]<4).map(m=>[...m.slice(12,15),m[0],m[5],m[10],m[16]])
- window.piers=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>Math.abs(m[12]+58)<=Math.abs(m[0])/2&&m[14]+m[10]/2>38.64&&m[14]-m[10]/2<41.72&&m[13]+m[5]/2>3.75&&m[13]-m[5]/2<5.5).map(m=>[12,13,14,0,5,10].map(i=>m[i].toFixed(3)).join(' '))
+ window.apertures=()=>{
+  const blocks=[...batches.values()].flat().map(([m,c])=>[...m.elements,c.getHexString()]).filter(m=>m[12]<-59.15&&m[12]>-69&&m[13]+m[5]/2>4&&m[13]-m[5]/2<6.8&&m[14]+m[10]/2>41.6&&m[14]-m[10]/2<45.5)
+  return Array.from({length:15},(_,i)=>Array.from({length:11},(_,j)=>{
+   const z=41.6275+(i+.5)*.2575,y=4.115+.25*j
+   const found=blocks.filter(m=>Math.abs(z-m[14])<m[10]/2&&Math.abs(y-m[13])<m[5]/2).sort((a,b)=>b[12]+b[0]/2-a[12]-a[0]/2)
+   return found.slice(0,3).map(m=>[12,13,14,0,5,10,16].map(k=>k===16?m[k]:+m[k].toFixed(3)))
+  }))
+ }
+ window.piers=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>Math.abs(m[12]+58)<=Math.abs(m[0])/2&&m[14]+m[10]/2>39.80&&m[14]-m[10]/2<41.72&&m[13]+m[5]/2>3.75&&m[13]-m[5]/2<5.5).map(m=>[12,13,14,0,5,10].map(i=>m[i].toFixed(3)).join(' '))
  import {relief} from './core/oblique.js'
  window.roofCheck=(tilt=false)=>{
  const top=new T.OrthographicCamera(X(0),X(850),-Z(0),-Z(700),.1,400)
@@ -476,6 +639,10 @@ try{
  shutter.update(deck,x,z,false)
  shutter.toggle()
  }
+ const checkCorner=${process.argv.includes('--west-corners')}
+ const cornerBoxes=checkCorner?[...batches.values()].flat().map(([m])=>m.elements)
+  .filter(m=>m[0]>0&&m[5]>0&&m[10]>0&&!m[2]&&!m[6]&&!m[8]&&
+   m[12]-m[0]/2<-53&&m[12]+m[0]/2>-60.25&&m[14]-m[10]/2<40.6&&m[14]+m[10]/2>33):[]
  window.walkStats={steps:0,maxRise:0}
  window.step=([k,u,v,t,a,d])=>{
  if(k!=null){deck=k;active=null;x=u;z=v}
@@ -483,6 +650,12 @@ try{
  for(let i=1;i<=n;i++){
  const X=startX+(u-startX)*i/n,Z=startZ+(v-startZ)*i/n
  const prev=walkHeight()
+ if(checkCorner){
+  const column=cornerBoxes.filter(m=>Math.abs(m[12]-X)<m[0]/2+.001&&Math.abs(m[14]-Z)<m[10]/2+.001)
+  const hit=column.find(m=>m[13]+m[5]/2>prev+.04&&m[13]-m[5]/2<prev+1.89)
+  if(hit)throw Error("Corner obstruction "+[deck,X,Z,...[12,13,14,0,5,10].map(i=>hit[i])])
+  if(!column.some(m=>Math.abs(m[13]+m[5]/2-prev)<.04))throw Error("Missing landing "+[deck,X,Z])
+ }
  move(X,Z)
  if(Math.abs(prev-walkHeight())>.19)throw Error("jump "+[x,z,prev,walkHeight()]);window.walkStats.steps++
  window.walkStats.maxRise=Math.max(window.walkStats.maxRise,Math.abs(prev-walkHeight()))
@@ -498,6 +671,10 @@ try{
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html')
 
+ if(process.argv.includes('--screen-depth')){
+  fs.writeFileSync(folder+'holes.json',JSON.stringify(await p.evaluate(()=>window.apertures())))
+  return
+ }
  if(process.argv.includes('--path-section')){
   const result=await p.evaluate(()=>window.pathSection())
   fs.writeFileSync(folder+'section.json',JSON.stringify(result))
@@ -506,7 +683,7 @@ try{
   return
  }
  if(process.argv.includes("--shelf-walk"))console.log(await p.evaluate(()=>window.shelfSection()))
- if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
+ if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach "+await p.evaluate(()=>window.piers))
  if(process.argv.includes('--transom-walk')||process.argv.includes('--corner-walk')||process.argv.includes('--fit-walk')||process.argv.includes('--drain-walk')||process.argv.includes('--shelf-walk')||process.argv.includes('--garage')||process.argv.includes('--bed-walk')||process.argv.includes('--road-walk'))await p.evaluate(()=>window.checkGate())
  for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
  if(!i&&((j===1&&process.argv.includes('--mirror-turn'))||(j===2&&process.argv.includes('--garage'))||(j===1&&process.argv.includes('--bed-walk'))))await p.evaluate(()=>window.checkGate())
