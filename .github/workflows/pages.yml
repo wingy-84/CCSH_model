@@ -40,6 +40,8 @@ jobs:
         run: node tests/chapter.cjs
       - name: Test escape chapter UI
         run: node tests/chapter-ui.cjs
+      - name: Test escape chapter mobile flow
+        run: node tests/chapter-mobile.cjs
       - name: Test west stair
         run: node tests/west-stair.cjs
       - name: Test tour routes
