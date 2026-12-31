@@ -92,9 +92,25 @@ export function createChapter(scene,westShift=referenceWestShift){
   const knob=new T.Mesh(new T.SphereGeometry(.045,10,8),brass);knob.position.set(.64,.54,.07);door.add(knob)
   group.add(door)
   const plaque=new T.Mesh(new T.BoxGeometry(.38,.16,.025),brass);plaque.position.set(0,floor+1.12,.225);group.add(plaque)
+  const pageCanvas=document.createElement('canvas');pageCanvas.width=512;pageCanvas.height=768
+  const pageContext=pageCanvas.getContext('2d')
+  pageContext.fillStyle='#e8dfc5';pageContext.fillRect(0,0,512,768)
+  pageContext.strokeStyle='#8a7955';pageContext.lineWidth=8;pageContext.strokeRect(24,24,464,720)
+  pageContext.fillStyle='#273d35';pageContext.textAlign='center';pageContext.textBaseline='middle'
+  pageContext.font='bold 43px system-ui';pageContext.fillText('校史展覽｜第七頁',256,92)
+  pageContext.font='bold 36px system-ui';pageContext.fillText('夜航社值週紀錄',256,192)
+  pageContext.font='28px system-ui';pageContext.fillText('10 月 4 日',256,260)
+  pageContext.textAlign='left';pageContext.font='25px system-ui'
+  pageContext.fillText('器材借用單與故障回報',64,366)
+  pageContext.fillText('請一併留在校史夾頁。',64,414)
+  pageContext.fillText('我們只希望下一屆不必',64,502)
+  pageContext.fillText('再從頭說明一次。',64,550)
+  const pageTexture=new T.CanvasTexture(pageCanvas);pageTexture.colorSpace=T.SRGBColorSpace
+  const page=new T.Mesh(new T.PlaneGeometry(.34,.51),new T.MeshBasicMaterial({map:pageTexture,side:T.DoubleSide}))
+  page.position.set(0,floor+.62,.247);page.visible=false;group.add(page)
   group.visible=false
   scene.add(group)
-  return {group,door}
+  return {group,door,page}
  }
  const cabinet=makeCabinet(archivePoint)
  let state=initialChapterState(),location=null
@@ -104,7 +120,7 @@ export function createChapter(scene,westShift=referenceWestShift){
  function render(){
   launch.textContent=state.finished?'重看章節結尾':state.started?'調查紀錄':'開始調查'
   launch.hidden=!!location
-  if(state.finished)show('<p>你找到的夾頁不是失蹤者名單，而是一封被校史展覽漏收的求助信。夜航社曾留下多次需要協助的紀錄，終於有人把它們重新讀完。</p><p class="muted">第一章完成。進度已保存在這台裝置。</p>')
+  if(state.finished)show('<p>夾頁裡不是失蹤者名單，而是夜航社留下的求助紀錄：器材借用單和故障回報曾多次被延後處理。</p><p>「請把兩份紀錄一併留在校史夾頁。我們只希望下一屆不必再從頭說明一次。」</p><p class="muted">你把漏收的紀錄放回展覽。第一章完成，進度已保存在這台裝置。</p>')
   else if(location==='clue'&&state.hasClue)show('<p class="escape-progress">線索 2 / 2　·　下一步：前往三樓方格牆梯附近</p><p>公告殘頁記著夜航社第一張器材借用單：10 月 4 日。</p><p>帶著線索前往三樓，查看靠近方格牆梯的檔案櫃。</p>')
   else if(location==='archive'&&state.hasClue)show(`<p class="escape-progress">線索 2 / 2　·　目標：核對檔案櫃日期</p><p>櫃門要求輸入「月月日日」。線索記著夜航社第一張借用單的日期。</p><form class="escape-form"><label>四位數日期 <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="輸入四位數日期"></label> <button class="escape-action" type="submit">核對</button></form><p class="muted">${state.attempts?`目前嘗試 ${state.attempts} 次。`:''}可回二樓重新查看線索。</p>${state.hints?`<p class="escape-progress">提示 ${state.hints}：${state.hints===1?'格式是月月日日，月份與日期各補成兩位數。':'線索中的日期是十月四日，月份和日期各補成兩位數。'}</p>`:''}${state.hints<2?'<button type="button" class="escape-hint">顯示提示</button>':''}`)
   else if(state.started)show(`<p class="escape-progress">線索 ${state.hasPhoto?'1':'0'} / 2</p><p>${state.hasClue?'目標：前往三樓檔案櫃，將日期換成四位數。':'委託附圖是一張黑白樓梯照；方格窗牆指向忠孝樓西棟樓梯。目標：前往二樓平台取得第二項線索。'}</p><p class="muted">${state.hasClue?'在二樓附近按 E 可重看日期線索。':'選擇視角「西棟方格牆梯 · 一樓起步」，沿樓梯上到二樓。'}</p>`)
@@ -136,6 +152,7 @@ export function createChapter(scene,westShift=referenceWestShift){
   clueMarker.visible=state.started&&!state.hasClue&&!state.finished
   archiveMarker.visible=state.started&&state.hasClue&&!state.finished
   cabinet.group.visible=state.started&&state.hasClue
+  cabinet.page.visible=state.finished
   const doorAngle=state.finished?-1.08:0
   if(cabinet.door.rotation.y!==doorAngle){cabinet.door.rotation.y=doorAngle;cabinet.door.updateMatrix();cabinet.door.updateMatrixWorld(true)}
   prompt.classList.toggle('show',!!location&&!state.finished)

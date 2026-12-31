@@ -67,6 +67,7 @@ const assert=require('node:assert/strict')
  await dateInput.fill('1004')
  await mobile.getByRole('button',{name:'核對'}).click()
  await mobile.getByText(/第一章完成/).waitFor()
+  await mobile.getByText(/只希望下一屆不必再從頭說明一次/).waitFor()
   await mobile.close()
   console.log('Escape chapter desktop and mobile progression, persistence and layout OK')
  }finally{await browser.close()}
