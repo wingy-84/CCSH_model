@@ -120,11 +120,11 @@ export function createChapter(scene,westShift=referenceWestShift){
  function render(){
   launch.textContent=state.finished?'重看章節結尾':state.started?'調查紀錄':'開始調查'
   launch.hidden=!!location
-  if(state.finished)show('<p>夾頁裡不是失蹤者名單，而是夜航社留下的求助紀錄：器材借用單和故障回報曾多次被延後處理。</p><p>「請把兩份紀錄一併留在校史夾頁。我們只希望下一屆不必再從頭說明一次。」</p><p class="muted">你把漏收的紀錄放回展覽。第一章完成，進度已保存在這台裝置。</p>')
+  if(state.finished)show('<p>夾頁裡不是失蹤者名單，而是夜航社留下的求助紀錄：器材借用單和故障回報曾多次被延後處理。整理展覽時，這些紙頁被漏收；故事沒有指向任何特定人物。</p><p>「請把兩份紀錄一併留在校史夾頁。我們只希望下一屆不必再從頭說明一次。」</p><p class="muted">你把漏收的紀錄放回展覽。第一章完成，進度已保存在這台裝置。</p>')
   else if(location==='clue'&&state.hasClue)show('<p class="escape-progress">線索 2 / 2　·　下一步：前往三樓方格牆梯附近</p><p>公告殘頁記著夜航社第一張器材借用單：10 月 4 日。</p><p>帶著線索前往三樓，查看靠近方格牆梯的檔案櫃。</p>')
   else if(location==='archive'&&state.hasClue)show(`<p class="escape-progress">線索 2 / 2　·　目標：核對檔案櫃日期</p><p>櫃門要求輸入「月月日日」。線索記著夜航社第一張借用單的日期。</p><form class="escape-form"><label>四位數日期 <input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="輸入四位數日期"></label> <button class="escape-action" type="submit">核對</button></form><p class="muted">${state.attempts?`目前嘗試 ${state.attempts} 次。`:''}可回二樓重新查看線索。</p>${state.hints?`<p class="escape-progress">提示 ${state.hints}：${state.hints===1?'格式是月月日日，月份與日期各補成兩位數。':'線索中的日期是十月四日，月份和日期各補成兩位數。'}</p>`:''}${state.hints<2?'<button type="button" class="escape-hint">顯示提示</button>':''}`)
   else if(state.started)show(`<p class="escape-progress">線索 ${state.hasPhoto?'1':'0'} / 2</p><p>${state.hasClue?'目標：前往三樓檔案櫃，將日期換成四位數。':'委託附圖是一張黑白樓梯照；方格窗牆指向忠孝樓西棟樓梯。目標：前往二樓平台取得第二項線索。'}</p><p class="muted">${state.hasClue?'在二樓附近按 E 可重看日期線索。':'選擇視角「西棟方格牆梯 · 一樓起步」，沿樓梯上到二樓。'}</p>`)
-  else show('<p>校史展覽少了第七頁。匿名委託附上一張黑白樓梯照片，請你依方格窗牆的特徵找出被漏收的社團紀錄。</p><p class="muted">選擇視角「西棟方格牆梯 · 一樓起步」，走到二樓平台開始調查。</p><button class="escape-action escape-begin" type="button">接受委託</button>')
+  else show('<p>正在清點校史展覽資料的匿名整理者發現頁碼少了第七頁，委託你確認是否有社團紀錄被漏收。附圖中的方格窗牆指向忠孝樓西棟樓梯；委託沒有指認任何人。</p><p class="muted">選擇視角「西棟方格牆梯 · 一樓起步」，走到二樓平台開始調查。</p><button class="escape-action escape-begin" type="button">接受委託</button>')
   const begin=root.querySelector('.escape-begin')
   if(begin)begin.onclick=()=>{state=reduceChapter(state,{type:'start'});persist();render()}
   const form=root.querySelector('.escape-form')
